@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" width="800" height="640">
+  
+  <defs>
+    <linearGradient id="bga2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#151515"/><stop offset="1" stop-color="#262626"/>
+    </linearGradient>
+    <filter id="blura2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="71"/></filter>
+    <pattern id="dotsa2" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#000" fill-opacity=".06"/></pattern>
+  </defs>
+  <rect width="800" height="640" fill="url(#bga2)"/>
+  <g filter="url(#blura2)">
+    <circle cx="680" cy="96" r="204.8" fill="#2563EB" fill-opacity=".55"/>
+    <circle cx="80" cy="576" r="192" fill="#60A5FA" fill-opacity=".45"/>
+  </g>
+  <rect width="800" height="640" fill="url(#dotsa2)"/>
+  <g transform="translate(400 320)">
+    <rect x="-300" y="-200" width="600" height="400" rx="28" fill="#fff" fill-opacity=".04" stroke="#fff" stroke-opacity=".12"/>
+    <line x1="-260" x2="260" y1="-120" y2="-120" stroke="#fff" stroke-opacity=".08"/><line x1="-260" x2="260" y1="-50" y2="-50" stroke="#fff" stroke-opacity=".08"/><line x1="-260" x2="260" y1="20" y2="20" stroke="#fff" stroke-opacity=".08"/><line x1="-260" x2="260" y1="90" y2="90" stroke="#fff" stroke-opacity=".08"/>
+    <path d="M-260 110 C-180 90 -150 40 -80 50 S20 -20 80 -40 S200 -120 260 -140" fill="none" stroke="#2563EB" stroke-width="10" stroke-linecap="round"/>
+    <path d="M-260 110 C-180 90 -150 40 -80 50 S20 -20 80 -40 S200 -120 260 -140 L260 170 L-260 170Z" fill="#2563EB" fill-opacity=".12"/>
+    <circle cx="260" cy="-140" r="16" fill="#60A5FA"/><circle cx="260" cy="-140" r="32" fill="#60A5FA" fill-opacity=".25"/>
+    <rect x="-260" y="-170" width="150" height="14" rx="7" fill="#fff" fill-opacity=".7"/>
+    <rect x="-260" y="-146" width="90" height="10" rx="5" fill="#fff" fill-opacity=".3"/>
+  </g>
+</svg>

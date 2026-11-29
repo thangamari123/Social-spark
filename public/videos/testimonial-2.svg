@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 960" width="540" height="960">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#3B2A12"/></linearGradient>
+    <filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="70"/></filter>
+  </defs>
+  <rect width="540" height="960" fill="url(#g)"/>
+  <g filter="url(#b)"><circle cx="420" cy="180" r="200" fill="#fff" fill-opacity=".35"/><circle cx="80" cy="760" r="220" fill="#000" fill-opacity=".35"/></g>
+  <circle cx="270" cy="380" r="118" fill="#fff" fill-opacity=".14"/>
+  <circle cx="270" cy="380" r="118" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>
+  <text x="270" y="408" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="84" font-weight="700" letter-spacing="2" fill="#fff">DB</text>
+  <text x="270" y="780" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="700" fill="#fff">Daniel Brooks</text>
+  <text x="270" y="822" text-anchor="middle" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#fff" fill-opacity=".75">Lumen Studio</text>
+</svg>

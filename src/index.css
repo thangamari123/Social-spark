@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+/* Pointer devices that can truly hover (used to keep touch UIs hover-free) */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
+@theme {
+  /* Brand colours */
+  --color-ink: #111111;
+  --color-paper: #ffffff;
+  --color-spark: #2563eb;
+  --color-spark-dark: #1e3a8a;
+  --color-spark-electric: #3b82f6;
+  --color-spark-2: #60a5fa;
+  --color-mist: #f8f8f8;
+  --color-body: #333333;
+  --color-muted: #6b6b6b;
+  --color-line: #e7e7e7;
+  --color-whatsapp: #25d366;
+
+  /* Typography */
+  --font-display: "Clash Display", "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --font-sub: "Satoshi", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Surfaces */
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px -12px rgba(0, 0, 0, 0.12);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.04), 0 24px 48px -16px rgba(0, 0, 0, 0.18);
+  --shadow-glow: 0 0 0 4px rgba(37, 99, 235, 0.12), 0 24px 48px -20px rgba(37, 99, 235, 0.35);
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Ambient loops (disabled for reduced motion below) */
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-drift: drift 18s ease-in-out infinite;
+  --animate-drift-slow: drift 26s ease-in-out infinite reverse;
+  --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  --animate-scroll-dot: scroll-dot 1.8s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -12px, 0); }
+  }
+  @keyframes drift {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    33% { transform: translate3d(6%, -5%, 0) scale(1.06); }
+    66% { transform: translate3d(-5%, 4%, 0) scale(0.95); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.55; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+  @keyframes scroll-dot {
+    0% { transform: translate3d(0, 0, 0); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translate3d(0, 12px, 0); opacity: 0; }
+  }
+}
+
+/* ---------- Fluid type scale ---------- */
+@utility text-hero {
+  font-size: clamp(1.45rem, 2.5vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+@utility text-h2 {
+  font-size: clamp(1.4rem, 2.4vw, 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+@utility text-h3 {
+  font-size: clamp(1.1rem, 1.5vw, 1.3rem);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+@utility text-lead {
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.6;
+}
+
+@utility container-x {
+  width: 100%;
+  max-width: var(--container-7xl);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Subtle film grain for premium surfaces */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@utility dot-grid {
+  background-image: radial-gradient(circle at 1px 1px, rgb(17 17 17 / 0.09) 1px, transparent 0);
+  background-size: 26px 26px;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility text-gradient-spark {
+  background-image: linear-gradient(100deg, var(--color-spark-electric), var(--color-spark-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Base ---------- */
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-paper font-sans text-body antialiased;
+    font-size: 1rem;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-ink;
+    font-weight: 600;
+  }
+  section[id],
+  [data-scroll-anchor] {
+    scroll-margin-top: 5rem;
+  }
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
+  ::selection {
+    background: var(--color-spark);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-spark);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/* ---------- Marquee ---------- */
+.marquee {
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .marquee {
+    mask-image: none;
+  }
+  .marquee-track {
+    animation: none !important;
+    width: 100% !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 1.5rem;
+  }
+  .marquee-duplicate {
+    display: none !important;
+  }
+}

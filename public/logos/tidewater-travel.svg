@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" width="240" height="64">
+  <path d="M8 36 C14 26 20 26 26 36 S38 46 44 36" fill="none" stroke="#0E7C86" stroke-width="6" stroke-linecap="round"/><path d="M8 26 C14 16 20 16 26 26 S38 36 44 26" fill="none" stroke="#0E7C86" stroke-width="6" stroke-linecap="round" stroke-opacity=".5"/>
+  <text x="56" y="40" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.4" fill="#111">Tidewater Travel</text>
+</svg>

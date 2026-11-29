@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" width="900" height="900">
+  
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBE3E6"/><stop offset="1" stop-color="#EDB6C0"/>
+    </linearGradient>
+    <filter id="blur2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="100"/></filter>
+    <pattern id="dots2" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#000" fill-opacity=".06"/></pattern>
+  </defs>
+  <rect width="900" height="900" fill="url(#bg2)"/>
+  <g filter="url(#blur2)">
+    <circle cx="765" cy="135" r="288" fill="#FFFFFF" fill-opacity=".55"/>
+    <circle cx="90" cy="810" r="270" fill="#60A5FA" fill-opacity=".45"/>
+  </g>
+  <rect width="900" height="900" fill="url(#dots2)"/>
+  <g transform="translate(450 450) scale(0.971)">
+    <g transform="translate(-120 -40)">
+      <circle r="190" fill="#8C2F45"/>
+      <circle r="190" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="2" stroke-dasharray="6 10"/>
+      <text y="56" text-anchor="middle" font-family="Georgia, serif" font-size="170" font-weight="700" fill="#fff">B</text>
+    </g>
+    <g transform="translate(200 -120) rotate(6)">
+      <rect x="-120" y="-120" width="240" height="240" rx="28" fill="#fff"/>
+      <text x="-88" y="40" font-family="Georgia, serif" font-size="120" fill="#111">Aa</text>
+      <rect x="-88" y="66" width="140" height="10" rx="5" fill="#111" fill-opacity=".2"/>
+    </g>
+    <g transform="translate(40 250)">
+      <circle cx="-240" r="46" fill="#8C2F45"/><circle cx="-240" r="46" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="2"/><circle cx="-120" r="46" fill="#E46B86"/><circle cx="-120" r="46" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="2"/><circle cx="0" r="46" fill="#F6C9D1"/><circle cx="0" r="46" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="2"/><circle cx="120" r="46" fill="#111"/><circle cx="120" r="46" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="2"/><circle cx="240" r="46" fill="#fff"/><circle cx="240" r="46" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="2"/>
+    </g></g>
+</svg>
