@@ -10,7 +10,7 @@ export default function Testimonials() {
     <section
       id="testimonials"
       aria-labelledby="testimonials-title"
-      className="grain relative overflow-hidden bg-ink py-20 md:py-28 lg:py-32"
+      className="grain relative overflow-hidden bg-ink py-12 sm:py-20 md:py-28 lg:py-32"
     >
       {/* Ambient light: blue radial glow behind the phones + oversized backdrop word */}
       <div
@@ -29,6 +29,7 @@ export default function Testimonials() {
           id="testimonials-title"
           theme="dark"
           align="center"
+          compactMobile
           eyebrow="Client Stories"
           title={
             <>
@@ -38,11 +39,11 @@ export default function Testimonials() {
           description="Real clients. Real experiences. Real growth."
         />
 
-        <Reveal className="mt-14 md:mt-20">
+        <Reveal className="mt-8 sm:mt-14 md:mt-20">
           <VideoTestimonialCarousel testimonials={testimonials} />
         </Reveal>
 
-        <p className="mt-6 text-center text-sm text-white/55 md:hidden">Swipe or use the arrows to see more stories</p>
+        <p className="mt-4 text-center text-xs text-white/55 md:hidden">Swipe or use the arrows to see more stories</p>
       </div>
     </section>
   );

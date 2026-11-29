@@ -11,6 +11,7 @@ import NotFound from "./NotFound";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import { useContent } from "../context/ContentContext";
 import { approach } from "../data/approach";
+import { isBrandServiceIcon } from "../utils/iconMap";
 
 export default function ServiceDetail() {
   const { slug } = useParams();
@@ -21,6 +22,7 @@ export default function ServiceDetail() {
   if (!service) return <NotFound />;
 
   const Icon = service.icon;
+  const isBrandIcon = isBrandServiceIcon(service.iconName);
   const index = services.findIndex((s) => s.slug === service.slug);
   const safeIndex = index >= 0 ? index : 0;
   const related =
@@ -43,8 +45,14 @@ export default function ServiceDetail() {
           <Reveal stagger className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
               <RevealItem className="flex items-center gap-4">
-                <span className="grid size-14 place-items-center rounded-2xl bg-ink text-spark">
-                  <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
+                <span
+                  className={
+                    isBrandIcon
+                      ? "grid size-14 place-items-center rounded-2xl bg-paper ring-1 ring-line shadow-soft"
+                      : "grid size-14 place-items-center rounded-2xl bg-ink text-spark"
+                  }
+                >
+                  <Icon aria-hidden="true" className={isBrandIcon ? "size-7" : "size-6"} strokeWidth={1.75} />
                 </span>
                 <span className="font-sub text-sm font-semibold tracking-[0.18em] text-ink uppercase">Service</span>
               </RevealItem>

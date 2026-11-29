@@ -1,3 +1,5 @@
+import { cn } from "../utils/cn";
+
 // Brand glyphs drawn in Lucide's 24px stroke style (lucide-react v1 no longer ships brand icons).
 function StrokeIcon({ size = 24, strokeWidth = 2, className, children, ...rest }) {
   return (
@@ -56,3 +58,45 @@ export function WhatsApp({ size = 24, className }) {
     </svg>
   );
 }
+
+function BrandImageIcon({ src, size = 24, className, strokeWidth: _strokeWidth, ...rest }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      aria-hidden="true"
+      decoding="async"
+      className={cn("object-contain", className)}
+      {...rest}
+    />
+  );
+}
+
+// Google Ads icon by Icons8 (https://icons8.com/icon/ui4CTPMMDCFh/google-ads)
+export const GoogleAds = (props) => <BrandImageIcon src="/logos/google-ads-icons8.png" {...props} />;
+
+// Meta icon by Icons8 (https://img.icons8.com/fluency/48/meta.png)
+export const Meta = (props) => <BrandImageIcon src="/logos/meta-icons8.png" {...props} />;
+
+// Lead Generation icon by Icons8
+export const LeadGeneration = (props) => <BrandImageIcon src="/logos/lead-generation-icons8.png" {...props} />;
+
+// Social Media Marketing icon by Icons8
+export const SocialMediaMarketing = (props) => <BrandImageIcon src="/logos/social-media-marketing-icons8.png" {...props} />;
+
+// Content Creation icon by Icons8
+export const ContentCreation = (props) => <BrandImageIcon src="/logos/content-creation-icons8.png" {...props} />;
+
+// SEO icon by Icons8
+export const SeoIcon = (props) => <BrandImageIcon src="/logos/seo-icons8.png" {...props} />;
+
+// Website Development (domain) icon by Icons8
+export const WebsiteDevelopment = (props) => <BrandImageIcon src="/logos/website-development-icons8.png" {...props} />;
+
+// Google Business Profile icon by Icons8
+export const GoogleBusinessProfile = (props) => <BrandImageIcon src="/logos/google-business-profile-icons8.png" {...props} />;
+
+// Branding & Design icon by Icons8
+export const BrandingDesign = (props) => <BrandImageIcon src="/logos/branding-design-icons8.png" {...props} />;

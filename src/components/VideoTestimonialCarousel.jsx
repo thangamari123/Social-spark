@@ -113,6 +113,7 @@ export default function VideoTestimonialCarousel({ testimonials }) {
   };
 
   const current = testimonials[activeIndex];
+  if (!count) return null;
 
   return (
     <div
@@ -158,7 +159,7 @@ export default function VideoTestimonialCarousel({ testimonials }) {
               animate={slotFor(offset, layout)}
               transition={SPRING}
               className={cn(
-                "relative w-[min(280px,78vw)] [grid-area:1/1] md:w-[250px] lg:w-[290px]",
+                "relative w-[min(220px,64vw)] [grid-area:1/1] sm:w-[250px] lg:w-[290px]",
                 !isActive && !isSide && "pointer-events-none",
               )}
               style={{ zIndex: 10 - Math.abs(offset), transformStyle: "preserve-3d" }}
@@ -186,17 +187,17 @@ export default function VideoTestimonialCarousel({ testimonials }) {
       </motion.div>
 
       {count > 1 && (
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:mt-10 sm:gap-x-6 sm:gap-y-3">
           <button
             type="button"
             onClick={() => step(-1)}
             aria-label="Previous testimonial"
-            className="order-2 grid size-12 place-items-center rounded-full border border-white/15 text-white transition-colors duration-300 hover:border-white hover:bg-white hover:text-ink sm:order-1"
+            className="order-2 grid size-10 place-items-center rounded-full border border-white/15 text-white transition-colors duration-300 hover:border-white hover:bg-white hover:text-ink sm:order-1 sm:size-12"
           >
-            <ChevronLeft aria-hidden="true" className="size-5" />
+            <ChevronLeft aria-hidden="true" className="size-4 sm:size-5" />
           </button>
 
-          <div role="group" aria-label="Choose a testimonial" className="order-1 flex basis-full justify-center sm:order-2 sm:basis-auto">
+          <div role="group" aria-label="Choose a testimonial" className="order-1 flex basis-full flex-wrap justify-center sm:order-2 sm:basis-auto">
             {testimonials.map((testimonial, index) => (
               <button
                 key={testimonial.id}
@@ -204,19 +205,19 @@ export default function VideoTestimonialCarousel({ testimonials }) {
                 onClick={() => goTo(index)}
                 aria-label={`Show testimonial ${index + 1}: ${testimonial.name}`}
                 aria-current={index === activeIndex ? "true" : undefined}
-                className="group grid size-11 place-items-center"
+                className="group grid size-8 place-items-center sm:size-11"
               >
                 <span
                   className={cn(
-                    "block h-2 rounded-full transition-[width,background-color] duration-500",
-                    index === activeIndex ? "w-7 bg-spark" : "w-2 bg-white/30 group-hover:bg-white/60",
+                    "block h-1.5 rounded-full transition-[width,background-color] duration-500 sm:h-2",
+                    index === activeIndex ? "w-6 bg-spark sm:w-7" : "w-1.5 bg-white/30 group-hover:bg-white/60 sm:w-2",
                   )}
                 />
               </button>
             ))}
           </div>
 
-          <span aria-hidden="true" className="order-2 min-w-14 text-center font-sub text-sm font-medium text-white/60 tabular-nums sm:hidden">
+          <span aria-hidden="true" className="order-2 min-w-12 text-center font-sub text-xs font-medium text-white/60 tabular-nums sm:hidden">
             {String(activeIndex + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
           </span>
 
@@ -224,9 +225,9 @@ export default function VideoTestimonialCarousel({ testimonials }) {
             type="button"
             onClick={() => step(1)}
             aria-label="Next testimonial"
-            className="order-3 grid size-12 place-items-center rounded-full border border-white/15 text-white transition-colors duration-300 hover:border-white hover:bg-white hover:text-ink"
+            className="order-3 grid size-10 place-items-center rounded-full border border-white/15 text-white transition-colors duration-300 hover:border-white hover:bg-white hover:text-ink sm:size-12"
           >
-            <ChevronRight aria-hidden="true" className="size-5" />
+            <ChevronRight aria-hidden="true" className="size-4 sm:size-5" />
           </button>
         </div>
       )}

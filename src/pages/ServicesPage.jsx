@@ -11,6 +11,7 @@ import Faq from "../sections/Faq";
 import useDocumentTitle from "../hooks/useDocumentTitle";
 import { useContent } from "../context/ContentContext";
 import { cn } from "../utils/cn";
+import { isBrandServiceIcon } from "../utils/iconMap";
 
 const serviceCategories = [
   { label: "All", slugs: null },
@@ -33,36 +34,36 @@ export default function ServicesPage() {
 
   return (
     <>
-      <section aria-labelledby="services-page-title" className="grain relative overflow-hidden bg-paper pt-28 pb-16 md:pt-36 md:pb-24">
+      <section aria-labelledby="services-page-title" className="grain relative overflow-hidden bg-paper pt-24 pb-14 sm:pt-28 sm:pb-16 md:pt-36 md:pb-24">
         <div aria-hidden="true" className="dot-grid absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,#000,transparent_75%)]" />
         <div aria-hidden="true" className="absolute -top-32 -right-32 -z-10 size-[520px] rounded-full bg-spark/15 blur-3xl" />
 
         <div className="container-x">
           <BackLink to="/">Back to Home</BackLink>
 
-          <Reveal stagger className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-8">
-              <p className="mb-4 inline-flex items-center gap-3 font-sub text-sm font-semibold tracking-[0.18em] text-ink uppercase">
+          <Reveal stagger className="mt-6 grid gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="min-w-0 lg:col-span-8">
+              <p className="mb-3 inline-flex items-center gap-3 font-sub text-xs font-semibold tracking-[0.18em] text-ink uppercase sm:mb-4 sm:text-sm">
                 <span aria-hidden="true" className="h-px w-8 bg-spark" />
                 What We Do
               </p>
               <h1
                 id="services-page-title"
-                className="text-[clamp(1.5rem,2.8vw,2.75rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-ink"
+                className="text-[clamp(1.375rem,2.8vw,2.75rem)] leading-[1.12] font-semibold tracking-[-0.03em] text-balance text-ink sm:leading-[1.08]"
               >
                 Digital Marketing Services in Chennai - Everything Your Brand Needs to Grow
               </h1>
-              <p className="mt-5 max-w-2xl text-lead text-pretty text-muted">
+              <p className="mt-4 max-w-2xl text-lead text-pretty text-muted sm:mt-5">
                 Strategy, creative production, paid ads, SEO, and custom websites under one roof—built to generate
                 quality leads and measurable ROI.
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-              <Button to="/#contact" size="lg" icon={ArrowUpRight}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:col-span-4 lg:justify-end">
+              <Button to="/#contact" size="lg" icon={ArrowUpRight} className="h-12 w-full px-6 text-[15px] sm:h-14 sm:w-auto sm:px-8 sm:text-base">
                 Book Free Consultation
               </Button>
-              <Button href={whatsappUrl} target="_blank" rel="noopener noreferrer" size="lg" variant="outline">
+              <Button href={whatsappUrl} target="_blank" rel="noopener noreferrer" size="lg" variant="outline" className="h-12 w-full px-6 text-[15px] sm:h-14 sm:w-auto sm:px-8 sm:text-base">
                 <WhatsApp size={18} />
                 WhatsApp Us
               </Button>
@@ -112,10 +113,11 @@ export default function ServicesPage() {
             </p>
           </Reveal>
 
-          <motion.ul layout className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:mt-12 lg:grid-cols-3 lg:gap-6">
+          <motion.ul layout className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:mt-12 lg:grid-cols-3 lg:gap-6">
             <AnimatePresence mode="popLayout" initial={false}>
               {visibleServices.map((service, index) => {
                 const Icon = service.icon;
+                const isBrandIcon = isBrandServiceIcon(service.iconName);
                 return (
                   <motion.li
                     key={service.slug}
@@ -124,21 +126,29 @@ export default function ServicesPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.4, ease: EASE }}
+                    className="min-w-0"
                   >
-                    <article className="group relative flex h-full flex-col rounded-3xl border border-line bg-mist/60 p-6 shadow-soft transition-[transform,box-shadow,border-color,background-color] duration-500 ease-out-expo hover:-translate-y-1.5 hover:border-spark/40 hover:bg-paper hover:shadow-glow focus-within:border-spark/40 sm:p-8">
-                      <div className="flex items-start justify-between">
-                        <span className="grid size-13 place-items-center rounded-2xl bg-paper text-ink ring-1 ring-line transition-[background-color,color,box-shadow] duration-500 group-hover:bg-spark group-hover:text-white group-hover:ring-spark sm:size-14">
-                          <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
+                    <article className="group relative flex h-full flex-col rounded-2xl border border-line bg-mist/60 p-5 shadow-soft transition-[transform,box-shadow,border-color,background-color] duration-500 ease-out-expo hover:-translate-y-1.5 hover:border-spark/40 hover:bg-paper hover:shadow-glow focus-within:border-spark/40 sm:rounded-3xl sm:p-8">
+                      <div className="flex items-start justify-between gap-3">
+                        <span
+                          className={cn(
+                            "grid size-12 shrink-0 place-items-center rounded-xl bg-paper text-ink ring-1 ring-line transition-[background-color,color,box-shadow] duration-500 sm:size-14 sm:rounded-2xl",
+                            isBrandIcon
+                              ? "group-hover:bg-paper group-hover:ring-spark/40"
+                              : "group-hover:bg-spark group-hover:text-white group-hover:ring-spark",
+                          )}
+                        >
+                          <Icon aria-hidden="true" className={isBrandIcon ? "size-6 sm:size-7" : "size-5 sm:size-6"} strokeWidth={1.75} />
                         </span>
                         <span aria-hidden="true" className="font-display text-sm font-medium text-ink/35 tabular-nums">
                           {pad(index + 1)}
                         </span>
                       </div>
 
-                      <h2 className="mt-7 text-h3">{service.title}</h2>
-                      <p className="mt-3 text-[15px] leading-relaxed text-muted">{service.short}</p>
+                      <h2 className="mt-5 text-h3 sm:mt-7">{service.title}</h2>
+                      <p className="mt-2 text-sm leading-relaxed text-muted sm:mt-3 sm:text-[15px]">{service.short}</p>
 
-                      <ul className="mt-5 space-y-2 border-t border-line/80 pt-5">
+                      <ul className="mt-4 space-y-2 border-t border-line/80 pt-4 sm:mt-5 sm:pt-5">
                         {service.deliverables.slice(0, 3).map((item) => (
                           <li key={item} className="flex items-start gap-2.5 text-sm text-body">
                             <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-spark/15 text-spark">
@@ -149,10 +159,10 @@ export default function ServicesPage() {
                         ))}
                       </ul>
 
-                      <div className="mt-auto flex flex-wrap items-center gap-4 pt-6">
+                      <div className="mt-auto flex flex-wrap items-center gap-4 pt-4 sm:pt-6">
                         <Link
                           to={`/services/${service.slug}`}
-                          className="inline-flex min-h-11 items-center gap-2 font-sub text-[15px] font-semibold text-ink after:absolute after:inset-0 after:rounded-3xl after:content-['']"
+                          className="inline-flex min-h-11 items-center gap-2 font-sub text-sm font-semibold text-ink after:absolute after:inset-0 after:rounded-2xl after:content-[''] sm:text-[15px] sm:after:rounded-3xl"
                         >
                           Learn More<span className="sr-only"> about {service.title}</span>
                           <ArrowRight

@@ -1,7 +1,16 @@
 import Reveal, { RevealItem } from "./Reveal";
 import { cn } from "../utils/cn";
 
-export default function SectionHeading({ id, eyebrow, title, description, align = "left", theme = "light", className }) {
+export default function SectionHeading({
+  id,
+  eyebrow,
+  title,
+  description,
+  align = "left",
+  theme = "light",
+  compactMobile = false,
+  className,
+}) {
   const dark = theme === "dark";
   const centered = align === "center";
 
@@ -11,7 +20,8 @@ export default function SectionHeading({ id, eyebrow, title, description, align 
         <RevealItem
           as="p"
           className={cn(
-            "mb-5 inline-flex items-center gap-3 font-sub text-sm font-semibold tracking-[0.18em] uppercase",
+            "inline-flex items-center gap-3 font-sub font-semibold tracking-[0.18em] uppercase",
+            compactMobile ? "mb-3 text-xs sm:mb-5 sm:text-sm" : "mb-5 text-sm",
             dark ? "text-spark-2" : "text-ink",
           )}
         >
@@ -19,13 +29,26 @@ export default function SectionHeading({ id, eyebrow, title, description, align 
           {eyebrow}
         </RevealItem>
       )}
-      <RevealItem as="h2" id={id} className={cn("text-h2 text-balance", dark ? "text-white" : "text-ink")}>
+      <RevealItem
+        as="h2"
+        id={id}
+        className={cn(
+          "text-h2 text-balance",
+          compactMobile && "max-sm:text-[1.25rem] max-sm:leading-[1.18]",
+          dark ? "text-white" : "text-ink",
+        )}
+      >
         {title}
       </RevealItem>
       {description && (
         <RevealItem
           as="p"
-          className={cn("mt-5 text-lead text-pretty", dark ? "text-white/65" : "text-muted", centered && "mx-auto max-w-2xl")}
+          className={cn(
+            "text-pretty",
+            compactMobile ? "mt-3 text-sm leading-relaxed sm:mt-5 sm:text-lead" : "mt-5 text-lead",
+            dark ? "text-white/65" : "text-muted",
+            centered && "mx-auto max-w-2xl",
+          )}
         >
           {description}
         </RevealItem>

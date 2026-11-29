@@ -176,6 +176,17 @@ function seedIfEmpty(db) {
         timestamp,
       );
     }
+  } else {
+    // Upgrade legacy service icons to branded Icons8 marks
+    db.prepare("UPDATE services SET icon_name = 'GoogleAds' WHERE slug = 'google-ads' AND icon_name = 'MousePointerClick'").run();
+    db.prepare("UPDATE services SET icon_name = 'Meta' WHERE slug = 'meta-ads' AND icon_name = 'Megaphone'").run();
+    db.prepare("UPDATE services SET icon_name = 'LeadGeneration' WHERE slug = 'lead-generation' AND icon_name = 'Magnet'").run();
+    db.prepare("UPDATE services SET icon_name = 'SocialMediaMarketing' WHERE slug = 'social-media-marketing' AND icon_name = 'Share2'").run();
+    db.prepare("UPDATE services SET icon_name = 'ContentCreation' WHERE slug = 'video-production' AND icon_name = 'Clapperboard'").run();
+    db.prepare("UPDATE services SET icon_name = 'SeoIcon' WHERE slug = 'seo' AND icon_name = 'Search'").run();
+    db.prepare("UPDATE services SET icon_name = 'WebsiteDevelopment' WHERE slug = 'website-development' AND icon_name = 'Code2'").run();
+    db.prepare("UPDATE services SET icon_name = 'GoogleBusinessProfile' WHERE slug = 'google-business-profile' AND icon_name = 'MapPin'").run();
+    db.prepare("UPDATE services SET icon_name = 'BrandingDesign' WHERE slug = 'branding-design' AND icon_name = 'PenTool'").run();
   }
 
   const projectCount = db.prepare("SELECT COUNT(*) AS count FROM projects").get().count;

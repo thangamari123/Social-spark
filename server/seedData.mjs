@@ -27,7 +27,7 @@ export const initialServices = [
   {
     slug: "meta-ads",
     title: "Meta Ads",
-    iconName: "Megaphone",
+    iconName: "Meta",
     image: "",
     short:
       "Work with a dedicated Meta ads agency in Chennai. Reach the right audience on Facebook and Instagram with paid social media advertising and lead generation through Facebook ads that turn interest into enquiries.",
@@ -49,7 +49,7 @@ export const initialServices = [
   {
     slug: "google-ads",
     title: "Google Ads",
-    iconName: "MousePointerClick",
+    iconName: "GoogleAds",
     image: "",
     short:
       "Partner with a certified Google Ads agency in Chennai. Get your business in front of people already searching for what you offer through targeted Google search ads for local business, YouTube ads services, and pay per click advertising services.",
@@ -71,7 +71,7 @@ export const initialServices = [
   {
     slug: "lead-generation",
     title: "Lead Generation",
-    iconName: "Magnet",
+    iconName: "LeadGeneration",
     image: "",
     short:
       "More than just clicks. As a results-driven PPC company in Chennai, we focus on Meta ads for small business and search campaigns that attract people who are genuinely ready to buy.",
@@ -93,7 +93,7 @@ export const initialServices = [
   {
     slug: "social-media-marketing",
     title: "Social Media Marketing",
-    iconName: "Share2",
+    iconName: "SocialMediaMarketing",
     image: "",
     short:
       "Keep your brand active, relevant, and worth following with our social media marketing agency in Chennai. We provide complete social media management services in Chennai, Instagram page management, and social media handling for business.",
@@ -115,7 +115,7 @@ export const initialServices = [
   {
     slug: "video-production",
     title: "Content Creation, Video Production & Video Editing",
-    iconName: "Clapperboard",
+    iconName: "ContentCreation",
     image: "",
     short:
       "Scroll-stopping videos, engaging posts, and creative post design services that get people talking. As a content creation agency in Chennai and video production company in Chennai, we handle reels shoot for business, commercial ad shoots, reels editing services, and ad video editing for brands.",
@@ -137,7 +137,7 @@ export const initialServices = [
   {
     slug: "seo",
     title: "Search Engine Optimization",
-    iconName: "Search",
+    iconName: "SeoIcon",
     image: "",
     short:
       "Help customers discover your business when they search online with a trusted SEO company in Chennai. We deliver SEO for small business in Chennai and local SEO services that drive long-term organic traffic.",
@@ -159,7 +159,7 @@ export const initialServices = [
   {
     slug: "website-development",
     title: "Website Design & Development",
-    iconName: "Code2",
+    iconName: "WebsiteDevelopment",
     image: "",
     short:
       "Fast, clean, responsive website design and custom website development that make a strong first impression. As a website development company in Chennai, we build WordPress website development, ecommerce website development, and SEO friendly website design with affordable website design packages.",
@@ -181,7 +181,7 @@ export const initialServices = [
   {
     slug: "google-business-profile",
     title: "Google Business Profile",
-    iconName: "MapPin",
+    iconName: "GoogleBusinessProfile",
     image: "",
     short:
       "Show up in local searches and learn how to rank on Google Maps with expert Google Business Profile optimization so nearby customers find you first.",
@@ -203,7 +203,7 @@ export const initialServices = [
   {
     slug: "branding-design",
     title: "Branding & Design",
-    iconName: "PenTool",
+    iconName: "BrandingDesign",
     image: "",
     short:
       "Build a brand people recognise, remember, and trust through high-converting ad creative design, brand video shoots, and motion graphics services.",

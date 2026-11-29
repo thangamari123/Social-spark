@@ -145,8 +145,8 @@ export default function TestimonialPhone({ testimonial, active = true, canPlay =
       />
 
       {/* Titanium frame */}
-      <div className="relative rounded-[2.75rem] bg-[linear-gradient(145deg,#606066_0%,#2a2a2d_16%,#151517_48%,#2c2c30_84%,#66666c_100%)] p-[9px] shadow-[0_50px_90px_-30px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.08)]">
-        <span aria-hidden="true" className="pointer-events-none absolute inset-[1.5px] rounded-[2.65rem] ring-1 ring-white/20 ring-inset" />
+      <div className="relative rounded-[2.25rem] bg-[linear-gradient(145deg,#606066_0%,#2a2a2d_16%,#151517_48%,#2c2c30_84%,#66666c_100%)] p-[7px] shadow-[0_50px_90px_-30px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.08)] sm:rounded-[2.75rem] sm:p-[9px]">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-[1.5px] rounded-[2.15rem] ring-1 ring-white/20 ring-inset sm:rounded-[2.65rem]" />
         <span aria-hidden="true" className={cn(sideButton, "top-[14%] -left-[3px] h-[4%] rounded-l-[2px]")} />
         <span aria-hidden="true" className={cn(sideButton, "top-[21%] -left-[3px] h-[8%] rounded-l-[2px]")} />
         <span aria-hidden="true" className={cn(sideButton, "top-[31%] -left-[3px] h-[8%] rounded-l-[2px]")} />
@@ -154,7 +154,7 @@ export default function TestimonialPhone({ testimonial, active = true, canPlay =
 
         {/* Screen: strict 9:16 */}
         <div
-          className="relative aspect-[9/16] overflow-hidden rounded-[2.2rem] bg-black ring-1 ring-black"
+          className="relative aspect-[9/16] overflow-hidden rounded-[1.8rem] bg-black ring-1 ring-black sm:rounded-[2.2rem]"
           onPointerMove={(event) => !resolvedEmbedUrl && event.pointerType === "mouse" && started && revealControls()}
           onFocus={() => !resolvedEmbedUrl && started && revealControls()}
         >
@@ -222,16 +222,16 @@ export default function TestimonialPhone({ testimonial, active = true, canPlay =
           {/* Dynamic island */}
           <div
             aria-hidden="true"
-            className="absolute top-2.5 left-1/2 z-30 flex h-[26px] w-[32%] -translate-x-1/2 items-center justify-end rounded-full bg-black pr-2.5"
+            className="absolute top-2 left-1/2 z-30 flex h-[20px] w-[32%] -translate-x-1/2 items-center justify-end rounded-full bg-black pr-2 sm:top-2.5 sm:h-[26px] sm:pr-2.5"
           >
-            <span className="size-2 rounded-full bg-[#1b2232] ring-1 ring-white/10" />
+            <span className="size-1.5 rounded-full bg-[#1b2232] ring-1 ring-white/10 sm:size-2" />
           </div>
 
           {!started ? (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4">
+            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 sm:gap-4">
               {availability === "missing" ? (
-                <span className="inline-flex items-center gap-2 rounded-full bg-black/50 px-4 py-2 font-sub text-sm font-medium text-white ring-1 ring-white/20 backdrop-blur-md">
-                  <Clock aria-hidden="true" className="size-4" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 font-sub text-xs font-medium text-white ring-1 ring-white/20 backdrop-blur-md sm:gap-2 sm:px-4 sm:py-2 sm:text-sm">
+                  <Clock aria-hidden="true" className="size-3.5 sm:size-4" />
                   Video coming soon
                 </span>
               ) : (
@@ -240,12 +240,12 @@ export default function TestimonialPhone({ testimonial, active = true, canPlay =
                     type="button"
                     onClick={play}
                     aria-label={`Play video testimonial from ${name}`}
-                    className="relative grid size-20 place-items-center rounded-full bg-white/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] ring-1 ring-white/40 backdrop-blur-xl transition-[transform,background-color] duration-500 ease-out-expo hover:scale-105 hover:bg-white/25"
+                    className="relative grid size-16 place-items-center rounded-full bg-white/15 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.4)] ring-1 ring-white/40 backdrop-blur-xl transition-[transform,background-color] duration-500 ease-out-expo hover:scale-105 hover:bg-white/25 sm:size-20"
                   >
                     {active && <span aria-hidden="true" className="absolute inset-0 animate-pulse-ring rounded-full ring-2 ring-white/50" />}
-                    <Play aria-hidden="true" className="ml-1 size-8 fill-current" />
+                    <Play aria-hidden="true" className="ml-0.5 size-6 fill-current sm:ml-1 sm:size-8" />
                   </button>
-                  <span className="rounded-full bg-black/35 px-3.5 py-1 font-sub text-sm font-medium text-white backdrop-blur-md">
+                  <span className="rounded-full bg-black/35 px-3 py-0.5 font-sub text-xs font-medium text-white backdrop-blur-md sm:px-3.5 sm:py-1 sm:text-sm">
                     Watch story
                   </span>
                 </>

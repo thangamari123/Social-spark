@@ -1,20 +1,11 @@
-import {
-  Share2,
-  Megaphone,
-  MousePointerClick,
-  Magnet,
-  Code2,
-  Search,
-  PenTool,
-  Clapperboard,
-  MapPin,
-} from "lucide-react";
+import { BrandingDesign, ContentCreation, GoogleAds, GoogleBusinessProfile, LeadGeneration, Meta, SeoIcon, SocialMediaMarketing, WebsiteDevelopment } from "../components/BrandIcons";
 
 export const services = [
   {
     slug: "meta-ads",
     title: "Meta Ads",
-    icon: Megaphone,
+    icon: Meta,
+    iconName: "Meta",
     short:
       "Work with a dedicated Meta ads agency in Chennai. Reach the right audience on Facebook and Instagram with paid social media advertising and lead generation through Facebook ads that turn interest into enquiries.",
     description:
@@ -31,7 +22,8 @@ export const services = [
   {
     slug: "google-ads",
     title: "Google Ads",
-    icon: MousePointerClick,
+    icon: GoogleAds,
+    iconName: "GoogleAds",
     short:
       "Partner with a certified Google Ads agency in Chennai. Get your business in front of people already searching for what you offer through targeted Google search ads for local business, YouTube ads services, and pay per click advertising services.",
     description:
@@ -48,7 +40,8 @@ export const services = [
   {
     slug: "lead-generation",
     title: "Lead Generation",
-    icon: Magnet,
+    icon: LeadGeneration,
+    iconName: "LeadGeneration",
     short:
       "More than just clicks. As a results-driven PPC company in Chennai, we focus on Meta ads for small business and search campaigns that attract people who are genuinely ready to buy.",
     description:
@@ -65,7 +58,8 @@ export const services = [
   {
     slug: "social-media-marketing",
     title: "Social Media Marketing",
-    icon: Share2,
+    icon: SocialMediaMarketing,
+    iconName: "SocialMediaMarketing",
     short:
       "Keep your brand active, relevant, and worth following with our social media marketing agency in Chennai. We provide complete social media management services in Chennai, Instagram page management, and social media handling for business.",
     description:
@@ -83,7 +77,8 @@ export const services = [
     slug: "video-production",
     secondarySlug: "video-editing",
     title: "Content Creation, Video Production & Video Editing",
-    icon: Clapperboard,
+    icon: ContentCreation,
+    iconName: "ContentCreation",
     short:
       "Scroll-stopping videos, engaging posts, and creative post design services that get people talking. As a content creation agency in Chennai and video production company in Chennai, we handle reels shoot for business, commercial ad shoots, reels editing services, and ad video editing for brands.",
     description:
@@ -100,7 +95,8 @@ export const services = [
   {
     slug: "seo",
     title: "Search Engine Optimization",
-    icon: Search,
+    icon: SeoIcon,
+    iconName: "SeoIcon",
     short:
       "Help customers discover your business when they search online with a trusted SEO company in Chennai. We deliver SEO for small business in Chennai and local SEO services that drive long-term organic traffic.",
     description:
@@ -117,7 +113,8 @@ export const services = [
   {
     slug: "website-development",
     title: "Website Design & Development",
-    icon: Code2,
+    icon: WebsiteDevelopment,
+    iconName: "WebsiteDevelopment",
     short:
       "Fast, clean, responsive website design and custom website development that make a strong first impression. As a website development company in Chennai, we build WordPress website development, ecommerce website development, and SEO friendly website design with affordable website design packages.",
     description:
@@ -134,7 +131,8 @@ export const services = [
   {
     slug: "google-business-profile",
     title: "Google Business Profile",
-    icon: MapPin,
+    icon: GoogleBusinessProfile,
+    iconName: "GoogleBusinessProfile",
     short:
       "Show up in local searches and learn how to rank on Google Maps with expert Google Business Profile optimization so nearby customers find you first.",
     description:
@@ -151,7 +149,8 @@ export const services = [
   {
     slug: "branding-design",
     title: "Branding & Design",
-    icon: PenTool,
+    icon: BrandingDesign,
+    iconName: "BrandingDesign",
     short:
       "Build a brand people recognise, remember, and trust through high-converting ad creative design, brand video shoots, and motion graphics services.",
     description:

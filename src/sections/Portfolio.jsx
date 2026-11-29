@@ -30,7 +30,7 @@ function FilterPills({ value, onChange, projects }) {
             onClick={() => onChange(category)}
             aria-pressed={active}
             className={cn(
-              "relative isolate inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-5 font-sub text-[15px] font-medium transition-colors duration-300",
+              "relative isolate inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 font-sub text-xs font-medium transition-colors duration-300 sm:min-h-11 sm:gap-2 sm:px-5 sm:text-[15px]",
               active ? "border-ink text-white" : "border-ink/10 bg-paper text-ink hover:border-ink/40",
             )}
           >
@@ -43,7 +43,7 @@ function FilterPills({ value, onChange, projects }) {
               />
             )}
             {category}
-            <span aria-hidden="true" className={cn("text-sm tabular-nums", active ? "text-spark-2" : "text-muted")}>
+            <span aria-hidden="true" className={cn("text-[11px] tabular-nums sm:text-sm", active ? "text-spark-2" : "text-muted")}>
               {countFor(category)}
             </span>
           </button>
@@ -59,8 +59,12 @@ function ProjectIndex({ items }) {
   const active = items.find((project) => project.slug === activeSlug) ?? items[0];
   const activeIndex = items.indexOf(active);
 
+  if (!active) {
+    return <p className="hidden py-10 text-sm text-muted lg:block">No projects found in this category.</p>;
+  }
+
   return (
-    <div className="hidden gap-12 lg:grid lg:grid-cols-12 xl:gap-16">
+    <div className="hidden gap-10 lg:grid lg:grid-cols-12 xl:gap-16">
       <ul className="border-t border-line lg:col-span-7">
         <AnimatePresence mode="popLayout" initial={false}>
           {items.map((project, index) => {
@@ -226,7 +230,7 @@ function ProjectCarousel({ items }) {
         ref={trackRef}
         onScroll={onScroll}
         aria-label="Projects"
-        className="scrollbar-none -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto overscroll-x-contain px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:gap-5 sm:px-8"
+        className="scrollbar-none -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3.5 overflow-x-auto overscroll-x-contain px-5 pb-1 sm:-mx-8 sm:scroll-px-8 sm:gap-5 sm:px-8 sm:pb-2"
       >
         {items.map((project, i) => {
           const { width, height } = imageSizes[project.size] ?? imageSizes.square;
@@ -236,10 +240,10 @@ function ProjectCarousel({ items }) {
               initial={{ opacity: 0, x: 24 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, ease: EASE, delay: Math.min(i, 3) * 0.06 }}
-              className="w-[84%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)]"
+              className="w-[72%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)]"
             >
               <article className="group relative flex h-full flex-col">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-ink shadow-soft">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-ink shadow-soft sm:aspect-[4/5] sm:rounded-3xl">
                   <img
                     src={project.image}
                     alt={`${project.client}: ${project.title}`}
@@ -249,25 +253,25 @@ function ProjectCarousel({ items }) {
                     decoding="async"
                     className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out-expo group-active:scale-[1.03]"
                   />
-                  <div aria-hidden="true" className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-                    <span className="rounded-full bg-white/90 px-3 py-1 font-sub text-sm font-semibold text-ink backdrop-blur">
+                  <div aria-hidden="true" className="absolute inset-x-0 top-0 flex items-center justify-between p-2.5 sm:p-4">
+                    <span className="rounded-full bg-white/90 px-2.5 py-0.5 font-sub text-xs font-semibold text-ink backdrop-blur sm:px-3 sm:py-1 sm:text-sm">
                       {project.category}
                     </span>
-                    <span className="grid size-11 place-items-center rounded-full bg-ink/60 font-sub text-sm font-semibold text-white tabular-nums backdrop-blur">
+                    <span className="grid size-8 place-items-center rounded-full bg-ink/60 font-sub text-xs font-semibold text-white tabular-nums backdrop-blur sm:size-11 sm:text-sm">
                       {pad(i + 1)}
                     </span>
                   </div>
                 </div>
-                <div className="flex flex-1 flex-col px-1 pt-5">
-                  <p className="font-sub text-sm font-semibold tracking-[0.14em] text-muted uppercase">{project.client}</p>
-                  <h3 className="mt-2 text-xl leading-tight text-balance sm:text-2xl">{project.title}</h3>
-                  <p className="mt-2 line-clamp-2 text-[15px] leading-relaxed text-muted">{project.short}</p>
+                <div className="flex flex-1 flex-col px-0.5 pt-3 sm:px-1 sm:pt-5">
+                  <p className="font-sub text-[11px] font-semibold tracking-[0.12em] text-muted uppercase sm:text-sm sm:tracking-[0.14em]">{project.client}</p>
+                  <h3 className="mt-1 text-base leading-snug text-balance sm:mt-2 sm:text-xl sm:leading-tight md:text-2xl">{project.title}</h3>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted sm:mt-2 sm:text-[15px]">{project.short}</p>
                   <Link
                     to={`/work/${project.slug}`}
-                    className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-3 font-sub text-[15px] font-semibold text-ink after:absolute after:inset-0 after:content-['']"
+                    className="mt-auto inline-flex min-h-10 items-center gap-1.5 pt-2 font-sub text-xs font-semibold text-ink after:absolute after:inset-0 after:content-[''] sm:min-h-11 sm:pt-3 sm:text-[15px]"
                   >
                     View Project<span className="sr-only">: {project.title}</span>
-                    <ArrowUpRight aria-hidden="true" className="size-4" />
+                    <ArrowUpRight aria-hidden="true" className="size-3.5 sm:size-4" />
                   </Link>
                 </div>
               </article>
@@ -277,34 +281,34 @@ function ProjectCarousel({ items }) {
       </ul>
 
       {count > 1 && (
-        <div className="mt-6 flex items-center gap-4">
+        <div className="mt-4 flex items-center gap-3 sm:mt-6 sm:gap-4">
           <div aria-hidden="true" className="relative h-0.5 flex-1 overflow-hidden rounded-full bg-line">
             <span
               className="absolute inset-0 origin-left rounded-full bg-ink transition-transform duration-500 ease-out-expo"
               style={{ transform: `scaleX(${(index + 1) / count})` }}
             />
           </div>
-          <span className="font-sub text-sm font-medium text-muted tabular-nums">
+          <span className="font-sub text-xs font-medium text-muted tabular-nums sm:text-sm">
             {pad(index + 1)} / {pad(count)}
           </span>
-          <div className="flex gap-2">
+          <div className="flex gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => scrollToIndex(index - 1)}
               disabled={index === 0}
               aria-label="Previous project"
-              className="grid size-12 place-items-center rounded-full border border-ink/15 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:bg-transparent disabled:hover:text-ink"
+              className="grid size-10 place-items-center rounded-full border border-ink/15 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:bg-transparent disabled:hover:text-ink sm:size-12"
             >
-              <ArrowLeft aria-hidden="true" className="size-5" />
+              <ArrowLeft aria-hidden="true" className="size-4 sm:size-5" />
             </button>
             <button
               type="button"
               onClick={() => scrollToIndex(index + 1)}
               disabled={index === count - 1}
               aria-label="Next project"
-              className="grid size-12 place-items-center rounded-full border border-ink/15 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:bg-transparent disabled:hover:text-ink"
+              className="grid size-10 place-items-center rounded-full border border-ink/15 text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:opacity-35 disabled:hover:border-ink/15 disabled:hover:bg-transparent disabled:hover:text-ink sm:size-12"
             >
-              <ArrowRight aria-hidden="true" className="size-5" />
+              <ArrowRight aria-hidden="true" className="size-4 sm:size-5" />
             </button>
           </div>
         </div>
@@ -319,31 +323,33 @@ export default function Portfolio() {
   const visible = filter === "All" ? projects : projects.filter((project) => project.category === filter);
 
   return (
-    <section id="work" aria-labelledby="work-title" className="overflow-x-clip bg-paper py-20 md:py-28 lg:py-32">
+    <section id="work" aria-labelledby="work-title" className="overflow-x-clip bg-paper py-12 sm:py-20 md:py-28 lg:py-32">
       <div className="container-x">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHeading
-            id="work-title"
-            eyebrow="Our Work"
-            title="Creative Work. Measurable Impact."
-            description="A selection of campaigns, brands and digital experiences built to perform. Filter by what you're interested in."
-          />
-          <Reveal className="shrink-0">
-            <Button to="/work" variant="dark" icon={ArrowUpRight}>
+        <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+          <div className="min-w-0">
+            <SectionHeading
+              id="work-title"
+              eyebrow="Our Work"
+              title="Creative Work. Measurable Impact."
+              description="A selection of campaigns, brands and digital experiences built to perform. Filter by what you're interested in."
+            />
+          </div>
+          <Reveal className="w-full shrink-0 sm:w-auto">
+            <Button to="/work" variant="dark" icon={ArrowUpRight} className="h-11 w-full px-5 text-sm sm:h-12 sm:w-auto sm:px-6 sm:text-[15px]">
               View All Works
             </Button>
           </Reveal>
         </div>
 
-        <Reveal className="mt-10 flex flex-col gap-4 border-b border-line pb-8 sm:flex-row sm:items-center sm:justify-between lg:mb-4 lg:border-b-0 lg:pb-6">
+        <Reveal className="mt-6 flex flex-col gap-3 border-b border-line pb-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pb-8 lg:mb-4 lg:border-b-0 lg:pb-6">
           <FilterPills value={filter} onChange={setFilter} projects={projects} />
-          <p aria-live="polite" className="shrink-0 font-sub text-sm font-medium text-muted">
+          <p aria-live="polite" className="shrink-0 font-sub text-xs font-medium text-muted sm:text-sm">
             Showing <span className="text-ink tabular-nums">{pad(visible.length)}</span>{" "}
             {visible.length === 1 ? "project" : "projects"}
           </p>
         </Reveal>
 
-        <Reveal className="mt-8 lg:mt-0">
+        <Reveal className="mt-5 sm:mt-8 lg:mt-0">
           <ProjectIndex items={visible} />
           <ProjectCarousel key={filter} items={visible} />
         </Reveal>

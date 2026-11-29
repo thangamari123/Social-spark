@@ -9,15 +9,15 @@ import { resolveServiceIcon } from "../utils/iconMap";
 const ContentContext = createContext(null);
 
 const SLUG_ICON_DEFAULTS = {
-  "meta-ads": "Megaphone",
-  "google-ads": "MousePointerClick",
-  "lead-generation": "Magnet",
-  "social-media-marketing": "Share2",
-  "video-production": "Clapperboard",
-  seo: "Search",
-  "website-development": "Code2",
-  "google-business-profile": "MapPin",
-  "branding-design": "PenTool",
+  "meta-ads": "Meta",
+  "google-ads": "GoogleAds",
+  "lead-generation": "LeadGeneration",
+  "social-media-marketing": "SocialMediaMarketing",
+  "video-production": "ContentCreation",
+  seo: "SeoIcon",
+  "website-development": "WebsiteDevelopment",
+  "google-business-profile": "GoogleBusinessProfile",
+  "branding-design": "BrandingDesign",
 };
 
 const LEGACY_SERVICE_ALIASES = {
