@@ -192,7 +192,7 @@ export default function AdminProjects() {
 
       if (pendingFile) {
         setUploadProgress(0);
-        const uploaded = await uploadProjectImage(pendingFile, setUploadProgress);
+        const uploaded = await uploadProjectImage(pendingFile, setUploadProgress, "projects");
         imageUrl = uploaded.url;
       }
 

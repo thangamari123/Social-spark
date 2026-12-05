@@ -22,7 +22,9 @@ export function validateImageFile(file) {
 
 export async function uploadCmsImage(file, folder = "projects", onProgress) {
   if (!mediaWorkerUrl) {
-    throw new Error("Cloudflare R2 media Worker URL (VITE_MEDIA_WORKER_URL) is not configured.");
+    throw new Error(
+      "Cloudflare R2 Media Worker URL (VITE_MEDIA_WORKER_URL) is not configured. Set VITE_MEDIA_WORKER_URL in your environment and rebuild.",
+    );
   }
 
   const validationError = validateImageFile(file);
@@ -32,7 +34,7 @@ export async function uploadCmsImage(file, folder = "projects", onProgress) {
 
   const idToken = await getAdminIdToken(false);
   if (!idToken) {
-    throw new Error("Administrator session required before uploading images.");
+    throw new Error("Administrator session required before uploading images. Please sign in again.");
   }
 
   const targetFolder = ALLOWED_FOLDERS.has(folder) ? folder : "projects";
@@ -59,11 +61,16 @@ export async function uploadCmsImage(file, folder = "projects", onProgress) {
         if (typeof onProgress === "function") onProgress(100);
         resolve(data);
       } else {
-        reject(new Error(data.error || `R2 upload failed (${xhr.status})`));
+        reject(new Error(data.error || `R2 media upload failed (${xhr.status})`));
       }
     };
 
-    xhr.onerror = () => reject(new Error("Network error while uploading image to R2 Worker."));
+    xhr.onerror = () =>
+      reject(
+        new Error(
+          "Could not reach Cloudflare R2 Media Worker. Check VITE_MEDIA_WORKER_URL and Worker CORS ALLOWED_ORIGINS.",
+        ),
+      );
 
     const formData = new FormData();
     formData.append("file", file);

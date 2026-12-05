@@ -28,7 +28,7 @@ import {
   updateFirestoreSettings,
   updateFirestoreTestimonial,
 } from "../firebase/firestore";
-import { isR2MediaConfigured, uploadCmsImage } from "./r2Media";
+import { uploadCmsImage } from "./r2Media";
 
 async function requestJson(url, options = {}) {
   const isAdminApi = url.startsWith("/api/admin/");
@@ -370,45 +370,7 @@ export function sendTestNotification() {
   return requestJson("/api/admin/notifications/test", { method: "POST" });
 }
 
-// --- Image Upload (Cloudflare R2 Worker when configured, authenticated backend fallback otherwise) ---
-export async function uploadProjectImage(file, onProgress, folder = "projects") {
-  if (isR2MediaConfigured) {
-    return uploadCmsImage(file, folder, onProgress);
-  }
-
-  const authHeaders = await getAdminAuthHeaders();
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/admin/upload");
-    if (authHeaders.Authorization) {
-      xhr.setRequestHeader("Authorization", authHeaders.Authorization);
-    }
-
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && typeof onProgress === "function") {
-        onProgress(Math.round((event.loaded / event.total) * 100));
-      }
-    };
-
-    xhr.onload = () => {
-      let data = {};
-      try {
-        data = JSON.parse(xhr.responseText || "{}");
-      } catch {
-        // ignore parse error
-      }
-      if (xhr.status >= 200 && xhr.status < 300) {
-        if (typeof onProgress === "function") onProgress(100);
-        resolve(data);
-      } else {
-        reject(new Error(data.error || `Upload failed (${xhr.status})`));
-      }
-    };
-
-    xhr.onerror = () => reject(new Error("Network error while uploading image."));
-
-    const formData = new FormData();
-    formData.append("image", file);
-    xhr.send(formData);
-  });
+// --- Image Upload (always routes directly through Cloudflare R2 Media Worker) ---
+export function uploadProjectImage(file, onProgress, folder = "projects") {
+  return uploadCmsImage(file, folder, onProgress);
 }
