@@ -148,6 +148,12 @@ export default function ServicesPage() {
                       <h2 className="mt-5 text-h3 sm:mt-7">{service.title}</h2>
                       <p className="mt-2 text-sm leading-relaxed text-muted sm:mt-3 sm:text-[15px]">{service.short}</p>
 
+                      {service.image && (
+                        <div className="mt-4 overflow-hidden rounded-xl border border-line bg-paper">
+                          <img src={service.image} alt={service.title} loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover" />
+                        </div>
+                      )}
+
                       <ul className="mt-4 space-y-2 border-t border-line/80 pt-4 sm:mt-5 sm:pt-5">
                         {service.deliverables.slice(0, 3).map((item) => (
                           <li key={item} className="flex items-start gap-2.5 text-sm text-body">

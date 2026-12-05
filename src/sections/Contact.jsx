@@ -141,12 +141,12 @@ export default function Contact() {
   const fieldRefs = useRef({});
   const successRef = useRef(null);
 
-  // ?service=slug (from a service page CTA) preselects the dropdown.
+  // ?service=slug (from a service page CTA) preselects the dropdown once services finish syncing.
   useEffect(() => {
     if (!isServiceOption(preselected)) return;
     setValues((current) => ({ ...current, service: preselected }));
     setErrors((current) => ({ ...current, service: "" }));
-  }, [preselected]);
+  }, [preselected, services.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (status === "success") successRef.current?.focus();

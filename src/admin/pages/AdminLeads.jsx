@@ -167,6 +167,7 @@ export default function AdminLeads() {
       const res = await updateAdminLead(lead.id, { status: nextStatus });
       setItems((prev) => prev.map((item) => (item.id === lead.id ? res.item : item)));
       if (res.leadCounts) setCounts(res.leadCounts);
+      else loadLeads();
       if (selectedLead?.id === lead.id) {
         setSelectedLead(res.item);
         setEditStatus(res.item.status);
@@ -189,6 +190,7 @@ export default function AdminLeads() {
       setSelectedLead(res.item);
       setItems((prev) => prev.map((item) => (item.id === res.item.id ? res.item : item)));
       if (res.leadCounts) setCounts(res.leadCounts);
+      else loadLeads();
       showToast({ title: "Lead updated", message: "Status and internal notes saved." });
     } catch (err) {
       showToast({ type: "error", title: "Save failed", message: err.message });

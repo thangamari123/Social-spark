@@ -5,7 +5,7 @@ import Reveal, { RevealItem } from "../components/Reveal";
 import Faq from "../sections/Faq";
 import CtaBand from "../components/CtaBand";
 import useDocumentTitle from "../hooks/useDocumentTitle";
-import { site } from "../config/site";
+import { useContent } from "../context/ContentContext";
 import { cn } from "../utils/cn";
 
 const packages = [
@@ -50,7 +50,8 @@ const packages = [
 ];
 
 export default function PricingPage() {
-  useDocumentTitle(`Digital Marketing Packages in Chennai | ${site.name}`);
+  const { settings } = useContent();
+  useDocumentTitle(`Digital Marketing Packages in Chennai | ${settings.name}`);
 
   return (
     <>

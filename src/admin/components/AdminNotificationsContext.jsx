@@ -453,11 +453,22 @@ export function AdminNotificationsProvider({ children }) {
 
   const sendTest = useCallback(async () => {
     try {
-      await apiSendTestNotification();
+      const res = await apiSendTestNotification();
+      showToast({
+        title: "Social Spark Test Notification",
+        message:
+          res?.pushResult?.sent > 0
+            ? `Real-time alerts active. Sent push to ${res.pushResult.sent} device(s).`
+            : "Real-time & desktop notifications are active.",
+      });
+      if (settingsRef.current.soundEnabled) playNotificationChime();
+      if (settingsRef.current.desktopEnabled && typeof Notification !== "undefined" && Notification.permission === "granted") {
+        showDesktopNotification("Social Spark Test Notification", "Real-time & desktop notifications are active.", "");
+      }
     } catch (err) {
       showToast({ type: "error", title: "Test failed", message: err.message });
     }
-  }, [showToast]);
+  }, [showDesktopNotification, showToast]);
 
   return (
     <AdminNotificationsContext.Provider

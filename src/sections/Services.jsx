@@ -30,25 +30,31 @@ export default function Services() {
           </Reveal>
         </div>
 
-        <Reveal
-          key={services.map((s) => s.slug).join(",")}
-          stagger
-          as="ul"
-          className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5 lg:mt-14 lg:grid-cols-6 lg:gap-6"
-        >
-          {services.map((service, index) => (
-            <RevealItem
-              as="li"
-              key={service.slug}
-              className={cn(
-                "min-w-0 lg:col-span-2",
-                services.length % 3 === 2 && index === lastRowStart && "lg:col-start-2",
-              )}
-            >
-              <ServiceCard service={service} index={index} />
-            </RevealItem>
-          ))}
-        </Reveal>
+        {services.length === 0 ? (
+          <p className="mt-10 rounded-2xl border border-line bg-paper p-8 text-center text-sm text-muted">
+            Services are currently being updated. Check back soon or contact our team directly.
+          </p>
+        ) : (
+          <Reveal
+            key={services.map((s) => s.slug).join(",")}
+            stagger
+            as="ul"
+            className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2 sm:gap-5 lg:mt-14 lg:grid-cols-6 lg:gap-6"
+          >
+            {services.map((service, index) => (
+              <RevealItem
+                as="li"
+                key={service.slug}
+                className={cn(
+                  "min-w-0 lg:col-span-2",
+                  services.length % 3 === 2 && index === lastRowStart && "lg:col-start-2",
+                )}
+              >
+                <ServiceCard service={service} index={index} />
+              </RevealItem>
+            ))}
+          </Reveal>
+        )}
       </div>
     </section>
   );

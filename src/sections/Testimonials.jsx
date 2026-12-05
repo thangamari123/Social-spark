@@ -40,10 +40,18 @@ export default function Testimonials() {
         />
 
         <Reveal className="mt-8 sm:mt-14 md:mt-20">
-          <VideoTestimonialCarousel testimonials={testimonials} />
+          {testimonials.length === 0 ? (
+            <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center text-sm text-white/60">
+              Client stories are being updated. Check back soon.
+            </p>
+          ) : (
+            <VideoTestimonialCarousel testimonials={testimonials} />
+          )}
         </Reveal>
 
-        <p className="mt-4 text-center text-xs text-white/55 md:hidden">Swipe or use the arrows to see more stories</p>
+        {testimonials.length > 0 && (
+          <p className="mt-4 text-center text-xs text-white/55 md:hidden">Swipe or use the arrows to see more stories</p>
+        )}
       </div>
     </section>
   );

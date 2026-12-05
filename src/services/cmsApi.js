@@ -1,6 +1,7 @@
 import { isFirebaseConfigured } from "../firebase/config";
 import { getAdminAuthHeaders } from "../firebase/auth";
 import {
+  countAdminFcmTokens,
   createFirestoreProject,
   createFirestoreService,
   createFirestoreTestimonial,
@@ -49,17 +50,10 @@ async function requestJson(url, options = {}) {
   return data;
 }
 
-// --- Public Content ---
+// --- Public Content (Firestore is source of truth when Firebase is configured) ---
 export async function fetchPublicContent() {
   if (isFirebaseConfigured) {
-    try {
-      const data = await fetchFirestorePublicContent();
-      if (data.services.length > 0 || data.projects.length > 0 || data.testimonials.length > 0) {
-        return data;
-      }
-    } catch {
-      // Fallback to server /api/content if Firestore rules/seed are still pending
-    }
+    return fetchFirestorePublicContent();
   }
   return requestJson("/api/content");
 }
@@ -348,7 +342,10 @@ export function fetchVapidPublicKey() {
   return requestJson("/api/admin/push/vapid-key");
 }
 
-export function fetchPushStatus() {
+export async function fetchPushStatus() {
+  if (isFirebaseConfigured) {
+    return { subscriptionCount: await countAdminFcmTokens() };
+  }
   return requestJson("/api/admin/push/status");
 }
 
@@ -367,6 +364,9 @@ export function unsubscribeWebPush(endpoint) {
 }
 
 export function sendTestNotification() {
+  if (isFirebaseConfigured) {
+    return requestJson("/api/admin/test-notification", { method: "POST" });
+  }
   return requestJson("/api/admin/notifications/test", { method: "POST" });
 }
 

@@ -4,7 +4,7 @@ import Button from "../components/Button";
 import Reveal, { RevealItem } from "../components/Reveal";
 import CtaBand from "../components/CtaBand";
 import useDocumentTitle from "../hooks/useDocumentTitle";
-import { site } from "../config/site";
+import { useContent } from "../context/ContentContext";
 
 const posts = [
   {
@@ -31,7 +31,8 @@ const posts = [
 ];
 
 export default function BlogPage() {
-  useDocumentTitle(`Digital Marketing Blog & Insights | ${site.name}`);
+  const { settings } = useContent();
+  useDocumentTitle(`Digital Marketing Blog & Insights | ${settings.name}`);
 
   return (
     <>

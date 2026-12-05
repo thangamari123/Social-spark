@@ -11,8 +11,12 @@ const linkClass =
   "inline-flex min-h-8 items-center py-0.5 text-[13px] text-white/70 transition-colors hover:text-white sm:min-h-9 sm:py-1 sm:text-sm";
 
 export default function Footer() {
-  const { settings, emailUrl, phoneUrl, whatsappUrl } = useContent();
+  const { services, settings, emailUrl, phoneUrl, whatsappUrl } = useContent();
   const year = Math.max(2026, new Date().getFullYear());
+  const serviceLinks =
+    services.length > 0
+      ? services.slice(0, 6).map((s) => ({ label: s.title, to: `/services/${s.slug}` }))
+      : footerServiceLinks;
 
   const backToTop = () => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -53,7 +57,7 @@ export default function Footer() {
             <nav aria-label="Services" className="min-w-0 lg:col-span-3">
               <h2 className={headingClass}>Services</h2>
               <ul className="mt-2.5 space-y-0.5 sm:mt-3">
-                {footerServiceLinks.map((service) => (
+                {serviceLinks.map((service) => (
                   <li key={service.to}>
                     <Link to={service.to} className={linkClass}>
                       {service.label}
@@ -67,34 +71,46 @@ export default function Footer() {
           <div className="min-w-0 border-t border-white/10 pt-6 sm:col-span-2 sm:border-0 sm:pt-0 lg:col-span-3">
             <h2 className={headingClass}>Contact</h2>
             <ul className="mt-2.5 space-y-0.5 sm:mt-3 sm:space-y-1">
-              <li>
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-2.5`}>
-                  <WhatsApp size={15} className="shrink-0 text-spark-2 sm:size-4" /> WhatsApp us
-                </a>
-              </li>
-              <li>
-                <a href={emailUrl} className={`${linkClass} gap-2.5 break-all`}>
-                  <Mail aria-hidden="true" className="size-3.5 shrink-0 text-spark-2 sm:size-4" /> {settings.email}
-                </a>
-              </li>
-              <li>
-                <a href={phoneUrl} className={`${linkClass} gap-2.5`}>
-                  <Phone aria-hidden="true" className="size-3.5 shrink-0 text-spark-2 sm:size-4" /> {settings.phone}
-                </a>
-              </li>
-              <li>
-                <a href={settings.websiteUrl} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-2.5`}>
-                  <Globe aria-hidden="true" className="size-3.5 shrink-0 text-spark-2 sm:size-4" /> {settings.website}
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5 py-0.5 text-[13px] sm:py-1 sm:text-sm">
-                <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-spark-2 sm:size-4" />
-                <span>{settings.address}</span>
-              </li>
-              <li className="flex items-center gap-2.5 py-0.5 text-[13px] sm:py-1 sm:text-sm">
-                <Clock aria-hidden="true" className="size-3.5 shrink-0 text-spark-2 sm:size-4" />
-                <span>{settings.hours}</span>
-              </li>
+              {settings.whatsapp && (
+                <li>
+                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-2.5`}>
+                    <WhatsApp size={15} className="shrink-0 text-spark-2 sm:size-4" /> WhatsApp us
+                  </a>
+                </li>
+              )}
+              {settings.email && (
+                <li>
+                  <a href={emailUrl} className={`${linkClass} gap-2.5 break-all`}>
+                    <Mail aria-hidden="true" className="size-3.5 shrink-0 text-spark-2 sm:size-4" /> {settings.email}
+                  </a>
+                </li>
+              )}
+              {settings.phone && (
+                <li>
+                  <a href={phoneUrl} className={`${linkClass} gap-2.5`}>
+                    <Phone aria-hidden="true" className="size-3.5 shrink-0 text-spark-2 sm:size-4" /> {settings.phone}
+                  </a>
+                </li>
+              )}
+              {settings.website && (
+                <li>
+                  <a href={settings.websiteUrl || `https://${settings.website}`} target="_blank" rel="noopener noreferrer" className={`${linkClass} gap-2.5`}>
+                    <Globe aria-hidden="true" className="size-3.5 shrink-0 text-spark-2 sm:size-4" /> {settings.website}
+                  </a>
+                </li>
+              )}
+              {settings.address && (
+                <li className="flex items-start gap-2.5 py-0.5 text-[13px] sm:py-1 sm:text-sm">
+                  <MapPin aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-spark-2 sm:size-4" />
+                  <span>{settings.address}</span>
+                </li>
+              )}
+              {settings.hours && (
+                <li className="flex items-center gap-2.5 py-0.5 text-[13px] sm:py-1 sm:text-sm">
+                  <Clock aria-hidden="true" className="size-3.5 shrink-0 text-spark-2 sm:size-4" />
+                  <span>{settings.hours}</span>
+                </li>
+              )}
             </ul>
           </div>
         </div>

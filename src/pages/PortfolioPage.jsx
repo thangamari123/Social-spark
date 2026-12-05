@@ -2,10 +2,11 @@ import Portfolio from "../sections/Portfolio";
 import Testimonials from "../sections/Testimonials";
 import CtaBand from "../components/CtaBand";
 import useDocumentTitle from "../hooks/useDocumentTitle";
-import { site } from "../config/site";
+import { useContent } from "../context/ContentContext";
 
 export default function PortfolioPage() {
-  useDocumentTitle(`Portfolio & Case Studies | ${site.name}`);
+  const { settings } = useContent();
+  useDocumentTitle(`Portfolio & Case Studies | ${settings.name}`);
 
   return (
     <div className="pt-14">

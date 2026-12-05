@@ -35,6 +35,12 @@ export default function ServiceCard({ service, index, className }) {
       <h3 className="mt-5 text-h3 sm:mt-8">{service.title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted sm:mt-3 sm:text-[15px]">{service.short}</p>
 
+      {service.image && (
+        <div className="mt-4 overflow-hidden rounded-xl border border-line bg-mist">
+          <img src={service.image} alt={service.title} loading="lazy" decoding="async" className="aspect-[16/9] w-full object-cover" />
+        </div>
+      )}
+
       <Link
         to={`/services/${service.slug}`}
         className="mt-auto inline-flex min-h-11 items-center gap-2 pt-4 font-sub text-sm font-semibold text-ink after:absolute after:inset-0 after:rounded-2xl after:content-[''] sm:pt-6 sm:text-[15px] sm:after:rounded-3xl"

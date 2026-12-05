@@ -3,10 +3,11 @@ import Results from "../sections/Results";
 import Industries from "../sections/Industries";
 import CtaBand from "../components/CtaBand";
 import useDocumentTitle from "../hooks/useDocumentTitle";
-import { site } from "../config/site";
+import { useContent } from "../context/ContentContext";
 
 export default function AboutPage() {
-  useDocumentTitle(`About Us | ${site.name} Chennai`);
+  const { settings } = useContent();
+  useDocumentTitle(`About Us | ${settings.name} Chennai`);
 
   return (
     <div className="pt-14">

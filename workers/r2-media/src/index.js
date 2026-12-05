@@ -1,8 +1,8 @@
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
 const ALLOWED_FOLDERS = new Set(["services", "projects", "testimonials", "website"]);
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
-const GOOGLE_CERTS_URL =
-  "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+const GOOGLE_JWKS_URL =
+  "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 
 function parseAllowedOrigins(env) {
   return String(env.ALLOWED_ORIGINS || "")
@@ -52,74 +52,20 @@ function decodeJwtPart(segment) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
-function pemToDer(pem) {
-  const body = pem
-    .replace(/-----BEGIN CERTIFICATE-----/g, "")
-    .replace(/-----END CERTIFICATE-----/g, "")
-    .replace(/\s+/g, "");
-  const binary = atob(body);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes.buffer;
-}
-
-// Extract SubjectPublicKeyInfo (SPKI) from an X.509 DER certificate for Web Crypto RSA-PKCS1-v1.5 verification
-function extractSpkiFromX509Cert(certBuffer) {
-  const bytes = new Uint8Array(certBuffer);
-  let offset = 0;
-
-  function readLength() {
-    let len = bytes[offset++];
-    if (len & 0x80) {
-      const count = len & 0x7f;
-      len = 0;
-      for (let i = 0; i < count; i += 1) {
-        len = (len << 8) | bytes[offset++];
-      }
+async function getGoogleJwks() {
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  if (cache) {
+    const cacheReq = new Request(GOOGLE_JWKS_URL);
+    let res = await cache.match(cacheReq);
+    if (!res) {
+      res = await fetch(GOOGLE_JWKS_URL);
+      if (!res.ok) throw new Error("Failed to fetch Google JWKS.");
+      await cache.put(cacheReq, res.clone());
     }
-    return len;
+    return res.json();
   }
-
-  function skipElement() {
-    offset += 1; // tag
-    const len = readLength();
-    offset += len;
-  }
-
-  // Outer Certificate SEQUENCE
-  offset += 1;
-  readLength();
-  // tbsCertificate SEQUENCE
-  offset += 1;
-  readLength();
-  // Optional version [0] EXPLICIT
-  if (bytes[offset] === 0xa0) skipElement();
-  skipElement(); // serialNumber
-  skipElement(); // signature algorithm
-  skipElement(); // issuer
-  skipElement(); // validity
-  skipElement(); // subject
-
-  // subjectPublicKeyInfo SEQUENCE
-  const spkiStart = offset;
-  offset += 1;
-  const spkiLen = readLength();
-  const spkiEnd = offset + spkiLen;
-  return certBuffer.slice(spkiStart, spkiEnd);
-}
-
-async function getGooglePublicCerts() {
-  const cache = caches.default;
-  const cacheReq = new Request(GOOGLE_CERTS_URL);
-  let res = await cache.match(cacheReq);
-  if (!res) {
-    res = await fetch(GOOGLE_CERTS_URL);
-    if (!res.ok) throw new Error("Failed to fetch Google public certificates.");
-    const clone = res.clone();
-    await cache.put(cacheReq, clone);
-  }
+  const res = await fetch(GOOGLE_JWKS_URL);
+  if (!res.ok) throw new Error("Failed to fetch Google JWKS.");
   return res.json();
 }
 
@@ -153,16 +99,15 @@ async function verifyFirebaseAdminToken(request, env) {
     throw Object.assign(new Error("Unsupported JWT algorithm or missing key ID."), { status: 401 });
   }
 
-  const certs = await getGooglePublicCerts();
-  const pem = certs[header.kid];
-  if (!pem) {
+  const { keys = [] } = await getGoogleJwks();
+  const jwk = keys.find((k) => k.kid === header.kid);
+  if (!jwk) {
     throw Object.assign(new Error("Unknown token signing key."), { status: 401 });
   }
 
-  const spki = extractSpkiFromX509Cert(pemToDer(pem));
   const cryptoKey = await crypto.subtle.importKey(
-    "spki",
-    spki,
+    "jwk",
+    jwk,
     { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
     false,
     ["verify"],

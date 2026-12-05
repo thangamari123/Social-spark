@@ -792,6 +792,12 @@ export async function removeAdminFcmToken(token) {
   await deleteDoc(doc(db, "admin_fcm_tokens", id));
 }
 
+export async function countAdminFcmTokens() {
+  const db = getFirebaseDb();
+  const snap = await getDocs(collection(db, "admin_fcm_tokens"));
+  return snap.size;
+}
+
 export async function fetchFirestoreDashboardSummary() {
   const [services, projects, testimonials, leadsRes, notifRes] = await Promise.all([
     listFirestoreServices(),

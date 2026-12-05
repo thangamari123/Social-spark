@@ -65,6 +65,18 @@ export function ContentProvider({ children }) {
 
   useEffect(() => {
     refreshContent();
+
+    const onFocus = () => {
+      if (document.visibilityState === "visible") {
+        refreshContent();
+      }
+    };
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
   }, [refreshContent]);
 
   const value = useMemo(() => {
