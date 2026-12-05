@@ -224,17 +224,20 @@ export async function syncAdminLoginMetadata(user) {
 
 export async function fetchFirestorePublicContent() {
   const db = getFirebaseDb();
+  // Query only single-field `isActive == true` and sort by `displayOrder` client-side
+  // so public reads never fail with `failed-precondition` if composite indexes are not deployed.
+  const sortByOrder = (a, b) => Number(a.displayOrder ?? 1) - Number(b.displayOrder ?? 1);
   const [servicesSnap, projectsSnap, testimonialsSnap, settingsSnap] = await Promise.all([
-    getDocs(query(collection(db, "services"), where("isActive", "==", true), orderBy("displayOrder", "asc"))),
-    getDocs(query(collection(db, "projects"), where("isActive", "==", true), orderBy("displayOrder", "asc"))),
-    getDocs(query(collection(db, "testimonials"), where("isActive", "==", true), orderBy("displayOrder", "asc"))),
+    getDocs(query(collection(db, "services"), where("isActive", "==", true))),
+    getDocs(query(collection(db, "projects"), where("isActive", "==", true))),
+    getDocs(query(collection(db, "testimonials"), where("isActive", "==", true))),
     getDoc(doc(db, "settings", "site")),
   ]);
 
   return {
-    services: servicesSnap.docs.map(mapServiceDoc),
-    projects: projectsSnap.docs.map(mapProjectDoc),
-    testimonials: testimonialsSnap.docs.map(mapTestimonialDoc),
+    services: servicesSnap.docs.map(mapServiceDoc).sort(sortByOrder),
+    projects: projectsSnap.docs.map(mapProjectDoc).sort(sortByOrder),
+    testimonials: testimonialsSnap.docs.map(mapTestimonialDoc).sort(sortByOrder),
     settings: settingsSnap.exists() ? settingsSnap.data() : {},
   };
 }

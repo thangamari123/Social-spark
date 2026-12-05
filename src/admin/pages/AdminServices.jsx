@@ -484,7 +484,7 @@ export default function AdminServices() {
                     type="text"
                     value={form.image}
                     onChange={(e) => setForm((p) => ({ ...p, image: e.target.value }))}
-                    placeholder="Or paste image URL (/uploads/...)"
+                    placeholder="Or paste CDN image URL (https://cdn.socialspark.digital/...)"
                     className="h-10 flex-1 rounded-xl border border-line bg-mist/60 px-3 text-sm text-ink focus:border-spark focus:bg-paper focus:outline-none"
                   />
                   {form.image && (

@@ -56,8 +56,10 @@ export function ContentProvider({ children }) {
       if (Array.isArray(data.testimonials)) setTestimonials(data.testimonials);
       if (data.settings) setSettings((prev) => ({ ...prev, ...data.settings }));
       setSynced(true);
-    } catch {
-      // Keeps static defaults if CMS API is offline (e.g. static preview without backend)
+    } catch (err) {
+      if (typeof console !== "undefined") {
+        console.warn("CMS public content sync fell back to defaults:", err?.message || err);
+      }
     } finally {
       setLoading(false);
     }

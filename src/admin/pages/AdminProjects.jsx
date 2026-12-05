@@ -516,7 +516,7 @@ export default function AdminProjects() {
                         </p>
                         {pendingFile && (
                           <p className="text-xs text-muted">
-                            {(pendingFile.size / 1024).toFixed(0)} KB · Ready to upload to server storage
+                            {(pendingFile.size / 1024).toFixed(0)} KB · Ready to upload to Cloudflare R2 CDN
                           </p>
                         )}
                         <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-line bg-paper px-4 font-sub text-xs font-semibold text-ink hover:border-spark">
@@ -541,7 +541,7 @@ export default function AdminProjects() {
                         Click to choose or drag & drop an image
                       </span>
                       <span className="mt-1 text-xs text-muted">
-                        Stored as persistent image file in /uploads (not Base64)
+                        Stored on Cloudflare R2 and served via CDN (JPG, PNG, WebP up to 5 MB)
                       </span>
                       <input
                         type="file"

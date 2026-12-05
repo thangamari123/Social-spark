@@ -1,9 +1,9 @@
+import { getGoogleAccessToken } from "../_lib/firebaseEdge.js";
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX = 15;
 const rateMap = new Map();
-
-let cachedOAuth = { token: "", expiresAt: 0 };
 
 function parseAllowedOrigins(env) {
   const raw =
@@ -70,92 +70,6 @@ function checkRateLimit(request) {
   }
   entry.count += 1;
   return entry.count <= RATE_MAX;
-}
-
-function base64UrlEncode(input) {
-  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : new Uint8Array(input);
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
-function pemToPkcs8ArrayBuffer(pem) {
-  const clean = pem
-    .replace(/-----BEGIN PRIVATE KEY-----/g, "")
-    .replace(/-----END PRIVATE KEY-----/g, "")
-    .replace(/\s+/g, "");
-  const binary = atob(clean);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes.buffer;
-}
-
-async function getGoogleAccessToken(env) {
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (cachedOAuth.token && cachedOAuth.expiresAt - 120 > nowSec) {
-    return cachedOAuth.token;
-  }
-
-  const projectId = String(env.FIREBASE_PROJECT_ID || "").trim();
-  const clientEmail = String(env.FIREBASE_CLIENT_EMAIL || "").trim();
-  const rawKey = String(env.FIREBASE_PRIVATE_KEY || "").trim();
-
-  if (!projectId || !clientEmail || !rawKey) {
-    throw new Error("Server Firebase Admin credentials are not configured.");
-  }
-
-  const privateKeyPem = rawKey.replace(/\\n/g, "\n");
-  const keyData = pemToPkcs8ArrayBuffer(privateKeyPem);
-  const signingKey = await crypto.subtle.importKey(
-    "pkcs8",
-    keyData,
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-
-  const header = base64UrlEncode(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claimSet = base64UrlEncode(
-    JSON.stringify({
-      iss: clientEmail,
-      scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging",
-      aud: "https://oauth2.googleapis.com/token",
-      iat: nowSec,
-      exp: nowSec + 3600,
-    }),
-  );
-
-  const unsignedJwt = `${header}.${claimSet}`;
-  const sigBuffer = await crypto.subtle.sign(
-    "RSASSA-PKCS1-v1_5",
-    signingKey,
-    new TextEncoder().encode(unsignedJwt),
-  );
-  const assertion = `${unsignedJwt}.${base64UrlEncode(sigBuffer)}`;
-
-  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion,
-    }),
-  });
-
-  const tokenData = await tokenRes.json().catch(() => ({}));
-  if (!tokenRes.ok || !tokenData.access_token) {
-    throw new Error("Failed to authenticate with Google Cloud Firestore.");
-  }
-
-  cachedOAuth = {
-    token: tokenData.access_token,
-    expiresAt: nowSec + Number(tokenData.expires_in || 3600),
-  };
-  return cachedOAuth.token;
 }
 
 function toFirestoreFields(obj) {
