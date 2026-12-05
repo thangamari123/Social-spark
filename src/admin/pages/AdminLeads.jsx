@@ -18,9 +18,9 @@ import {
 } from "lucide-react";
 import {
   deleteAdminLead,
+  downloadLeadsCsv,
   fetchAdminLead,
   fetchAdminLeads,
-  getLeadsExportUrl,
   updateAdminLead,
 } from "../../services/cmsApi";
 import { useContent } from "../../context/ContentContext";
@@ -213,12 +213,22 @@ export default function AdminLeads() {
     }
   };
 
-  const exportUrl = getLeadsExportUrl({
-    search,
-    status: statusFilter,
-    service: serviceFilter,
-    date: activeDateQuery,
-  });
+  const handleExportCsv = async () => {
+    try {
+      await downloadLeadsCsv(
+        {
+          search,
+          status: statusFilter,
+          service: serviceFilter,
+          date: activeDateQuery,
+        },
+        items,
+      );
+      showToast({ title: "CSV exported", message: `Downloaded ${items.length} lead${items.length === 1 ? "" : "s"}.` });
+    } catch (err) {
+      showToast({ type: "error", title: "CSV export failed", message: err.message });
+    }
+  };
 
   const handleExportPdf = async () => {
     if (exportingPdf || exportingPdfRef.current) return;
@@ -284,14 +294,15 @@ export default function AdminLeads() {
             {exportingPdf ? <LoaderCircle className="size-4 animate-spin" /> : <FileDown className="size-4" />}
             {exportingPdf ? "Exporting PDF…" : "Export PDF"}
           </button>
-          <a
-            href={exportUrl}
-            download="social-spark-leads.csv"
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-5 font-sub text-sm font-semibold text-white shadow-soft transition-colors hover:bg-spark sm:flex-none"
+          <button
+            type="button"
+            disabled={loading || !items.length}
+            onClick={handleExportCsv}
+            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-5 font-sub text-sm font-semibold text-white shadow-soft transition-colors hover:bg-spark disabled:opacity-60 sm:flex-none"
           >
             <Download className="size-4" />
             Export CSV
-          </a>
+          </button>
         </div>
       </div>
 

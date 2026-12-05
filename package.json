@@ -7,9 +7,14 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "start": "node server/index.mjs"
+    "start": "node server/index.mjs",
+    "create:admin": "node scripts/create-admin.mjs",
+    "migrate:firebase": "node scripts/backup-and-migrate.mjs"
   },
   "dependencies": {
+    "dotenv": "^18.0.10",
+    "firebase": "^13.4.0",
+    "firebase-admin": "^14.5.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
     "lucide-react": "^1.70.0",

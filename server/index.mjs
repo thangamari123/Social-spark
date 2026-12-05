@@ -2,10 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
 import { fileURLToPath } from "node:url";
+import { loadEnv } from "./env.mjs";
 import { createCmsHandler } from "./apiHandler.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, "..");
+loadEnv(projectRoot);
 const distDir = path.join(projectRoot, "dist");
 const publicDir = path.join(projectRoot, "public");
 const port = Number(process.env.PORT || 4173);

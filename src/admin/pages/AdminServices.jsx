@@ -141,7 +141,7 @@ export default function AdminServices() {
     setFormError("");
     setUploadProgress(0);
     try {
-      const res = await uploadProjectImage(file, setUploadProgress);
+      const res = await uploadProjectImage(file, setUploadProgress, "services");
       setForm((prev) => ({ ...prev, image: res.url }));
       showToast({ title: "Image uploaded", message: "Service image saved to storage." });
     } catch (err) {

@@ -38,6 +38,36 @@ import {
 import { readUploadedFile, saveValidatedImage } from "./uploads.mjs";
 import { addSseClient, broadcastSseEvent } from "./realtime.mjs";
 import { getVapidKeys, sendWebPushNotification } from "./webPush.mjs";
+import { loadEnv } from "./env.mjs";
+import {
+  getFirebaseAdminStatus,
+  saveLeadAndNotifyFirestore,
+  sendFcmToAdminTokens,
+  verifyAdminToken,
+} from "./firebaseAdmin.mjs";
+
+const LEAD_RATE_WINDOW_MS = 15 * 60 * 1000;
+const LEAD_RATE_MAX = 15;
+const leadRateMap = new Map();
+
+function checkLeadRateLimit(req) {
+  const forwarded = req.headers["x-forwarded-for"];
+  const ip = (typeof forwarded === "string" ? forwarded.split(",")[0].trim() : req.socket?.remoteAddress) || "unknown";
+  const now = Date.now();
+  const entry = leadRateMap.get(ip);
+
+  if (!entry || now - entry.windowStart > LEAD_RATE_WINDOW_MS) {
+    leadRateMap.set(ip, { windowStart: now, count: 1 });
+    return;
+  }
+
+  entry.count += 1;
+  if (entry.count > LEAD_RATE_MAX) {
+    throw Object.assign(new Error("Too many enquiries submitted. Please wait a few minutes and try again."), {
+      statusCode: 429,
+    });
+  }
+}
 
 const MIME_BY_EXT = {
   ".jpg": "image/jpeg",
@@ -76,14 +106,34 @@ async function readJsonBody(req) {
 }
 
 /**
- * Future authentication hook for admin API endpoints.
- * Temporary development mode allows open access; integrate session/JWT verification before production.
+ * Production authentication gate for all /api/admin/* endpoints.
+ * Verifies the Firebase ID token and ensures the user has the trusted `admin: true` custom claim.
  */
-function requireAdminAuth(/* req, res */) {
-  return true;
+async function requireAdminAuth(req, res, url, projectRoot) {
+  const status = getFirebaseAdminStatus(projectRoot);
+  if (!status.configured) {
+    sendJson(res, 503, {
+      error: "Firebase Admin authentication is not configured on the server. Check your .env credentials.",
+    });
+    return null;
+  }
+
+  const authHeader = req.headers.authorization || "";
+  let token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token && url.pathname === "/api/admin/events") {
+    token = url.searchParams.get("token") || "";
+  }
+
+  try {
+    return await verifyAdminToken(token, projectRoot);
+  } catch (err) {
+    sendJson(res, err.statusCode || 401, { error: err.message || "Unauthorized." });
+    return null;
+  }
 }
 
 export function createCmsHandler({ projectRoot }) {
+  loadEnv(projectRoot);
   const dbPath = path.join(projectRoot, "server", "data", "cms.db");
   const uploadDir = path.join(projectRoot, "public", "uploads");
 
@@ -153,10 +203,14 @@ export function createCmsHandler({ projectRoot }) {
         return true;
       }
 
-      // --- Public Lead Submission (write-only; never exposes existing leads) ---
+      // --- Public Lead Submission (rate-limited, write-only; never exposes existing leads) ---
       if (req.method === "POST" && pathname === "/api/leads") {
+        checkLeadRateLimit(req);
         const body = await readJsonBody(req);
         const created = createLead(db, body);
+
+        // Persist to Cloud Firestore & send FCM push if Firebase Admin SDK is configured
+        saveLeadAndNotifyFirestore(created.lead, created.notification, projectRoot).catch(() => {});
 
         broadcastSseEvent("new-lead", {
           lead: created.lead,
@@ -184,7 +238,8 @@ export function createCmsHandler({ projectRoot }) {
       }
 
       if (pathname.startsWith("/api/admin/")) {
-        if (!requireAdminAuth(req, res)) return true;
+        const adminUser = await requireAdminAuth(req, res, url, projectRoot);
+        if (!adminUser) return true;
       }
 
       // --- Real-Time SSE Stream ---
@@ -307,18 +362,29 @@ export function createCmsHandler({ projectRoot }) {
         return true;
       }
       if (req.method === "POST" && pathname === "/api/admin/notifications/test") {
-        const pushResult = await dispatchPushToSubscribers(db, {
-          title: "Social Spark Test Notification",
-          body: "Lead notifications are connected and working.",
-          url: "/admin/leads",
-          leadId: "",
-        });
+        const [pushResult, fcmResult] = await Promise.all([
+          dispatchPushToSubscribers(db, {
+            title: "Social Spark Test Notification",
+            body: "Lead notifications are connected and working.",
+            url: "/admin/leads",
+            leadId: "",
+          }),
+          sendFcmToAdminTokens(
+            {
+              title: "Social Spark Test Notification",
+              body: "Lead notifications are connected and working.",
+              url: "/admin/leads",
+              leadId: "",
+            },
+            projectRoot,
+          ),
+        ]);
         broadcastSseEvent("test-notification", {
           title: "Social Spark Test Notification",
           body: "Real-time & desktop notifications are active.",
           time: new Date().toISOString(),
         });
-        sendJson(res, 200, { ok: true, pushResult });
+        sendJson(res, 200, { ok: true, pushResult, fcmResult });
         return true;
       }
 

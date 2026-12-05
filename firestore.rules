@@ -1,0 +1,67 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Trusted authorization via Firebase Admin SDK custom claim only.
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // Public website content: visitors can read only active items; admins have full CRUD.
+    match /services/{serviceId} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /projects/{projectId} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow read: if resource.data.isActive == true || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Public site settings ('site') are readable by visitors; notification/internal settings are admin-only.
+    match /settings/{settingId} {
+      allow read: if settingId == 'site' || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Admin directory: provisioned exclusively by Admin SDK. Admins cannot escalate privileges.
+    match /admins/{uid} {
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt', 'displayName']);
+      allow create, delete: if false;
+    }
+
+    // Leads: visitors never read or query leads; creations happen through the rate-limited server endpoint.
+    match /leads/{leadId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if false;
+    }
+
+    // Notifications: created by trusted backend on lead submission; admins can read/mark read/delete.
+    match /notifications/{notificationId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if false;
+    }
+
+    // Admin FCM device tokens for push notifications.
+    match /admin_fcm_tokens/{tokenId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Deny all unspecified access by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

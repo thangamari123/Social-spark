@@ -9,14 +9,16 @@ import {
   FolderKanban,
   Inbox,
   LayoutDashboard,
+  LogOut,
   Menu,
   MessageSquareQuote,
   Settings,
-  ShieldAlert,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import useDocumentTitle from "../../hooks/useDocumentTitle";
 import { cn } from "../../utils/cn";
+import { useAdminAuth } from "./AdminAuthContext";
 import { ToastProvider } from "./ToastContext";
 import { AdminNotificationsProvider, useAdminNotifications } from "./AdminNotificationsContext";
 
@@ -41,6 +43,14 @@ function formatRelativeTime(iso) {
 
 function SidebarContent({ onNavigate }) {
   const { unreadCount, sseConnected } = useAdminNotifications();
+  const { user, adminProfile, signOut } = useAdminAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await signOut();
+    onNavigate?.();
+    navigate("/admin/login", { replace: true });
+  };
 
   return (
     <div className="flex h-full flex-col bg-ink px-4 py-5 text-white">
@@ -58,16 +68,21 @@ function SidebarContent({ onNavigate }) {
 
       <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs text-white/75">
         <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 font-sub font-semibold text-spark-2">
-            <ShieldAlert aria-hidden="true" className="size-3.5 shrink-0" />
-            Dev Mode
+          <span className="flex items-center gap-1.5 font-sub font-semibold text-emerald-400">
+            <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" />
+            Admin Verified
           </span>
           <span className="inline-flex items-center gap-1.5 text-[11px] text-white/65">
             <span className={cn("size-2 rounded-full", sseConnected ? "bg-emerald-400" : "bg-amber-400")} />
             {sseConnected ? "Live" : "Syncing"}
           </span>
         </div>
-        <p className="mt-1 leading-snug text-white/55">Auth disabled locally. Add login before production deploy.</p>
+        <p className="mt-1 truncate font-medium text-white/85" title={user?.email || ""}>
+          {adminProfile?.displayName || user?.email || "Administrator"}
+        </p>
+        {adminProfile?.displayName && user?.email && (
+          <p className="truncate text-[11px] text-white/50">{user.email}</p>
+        )}
       </div>
 
       <nav aria-label="Admin navigation" className="mt-5 flex-1 space-y-1 overflow-y-auto">
@@ -95,7 +110,7 @@ function SidebarContent({ onNavigate }) {
         ))}
       </nav>
 
-      <div className="mt-5 border-t border-white/10 pt-4">
+      <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
         <Link
           to="/"
           className="flex min-h-11 items-center justify-between rounded-xl border border-white/15 px-3.5 font-sub text-sm font-medium text-white transition-colors hover:border-spark-2 hover:bg-white/[0.06]"
@@ -103,6 +118,14 @@ function SidebarContent({ onNavigate }) {
           <span>View Public Site</span>
           <ArrowUpRight aria-hidden="true" className="size-4 text-spark-2" />
         </Link>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex min-h-11 w-full items-center justify-between rounded-xl border border-white/10 px-3.5 font-sub text-sm font-medium text-white/75 transition-colors hover:border-red-400/40 hover:bg-red-500/10 hover:text-red-300"
+        >
+          <span>Sign Out</span>
+          <LogOut aria-hidden="true" className="size-4" />
+        </button>
       </div>
     </div>
   );
@@ -250,6 +273,13 @@ function NotificationBell() {
 function AdminShell() {
   useDocumentTitle("Admin Panel | Social Spark CMS");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { signOut } = useAdminAuth();
+  const navigate = useNavigate();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/admin/login", { replace: true });
+  };
 
   return (
     <div className="flex min-h-screen bg-mist text-body">
@@ -313,6 +343,15 @@ function AdminShell() {
               <span className="sm:hidden">Site</span>
               <ArrowUpRight className="size-3.5" />
             </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="grid size-10 place-items-center rounded-xl border border-line bg-paper text-ink transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+            >
+              <LogOut className="size-4" />
+            </button>
           </div>
         </header>
 

@@ -8,3 +8,6 @@ server/data/*.db*
 server/data/vapid.json
 public/uploads/*
 !public/uploads/.gitkeep
+service-account*.json
+firebase-debug.log
+backups/*.json

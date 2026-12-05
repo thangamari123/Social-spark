@@ -11,6 +11,16 @@ import {
   unsubscribeWebPush,
   updateNotificationSettings,
 } from "../../services/cmsApi";
+import { isFirebaseConfigured } from "../../firebase/config";
+import { getAdminIdToken } from "../../firebase/auth";
+import {
+  removeAdminFcmToken,
+  saveAdminFcmToken,
+  subscribeFirestoreLeads,
+  subscribeFirestoreNotifications,
+} from "../../firebase/firestore";
+import { isFcmSupported, requestFcmToken, subscribeForegroundFcmMessages } from "../../firebase/messaging";
+import { useAdminAuth } from "./AdminAuthContext";
 import { useToast } from "./ToastContext";
 
 const AdminNotificationsContext = createContext(null);
@@ -50,6 +60,7 @@ function playNotificationChime() {
 export function AdminNotificationsProvider({ children }) {
   const navigate = useNavigate();
   const { showToast } = useToast();
+  const { status: authStatus, user } = useAdminAuth();
 
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -139,84 +150,147 @@ export function AdminNotificationsProvider({ children }) {
     [navigate],
   );
 
-  // Real-time Server-Sent Events (SSE) listener
+  // Real-time listener: Firestore onSnapshot when Firebase is configured, authenticated SSE otherwise
   useEffect(() => {
-    const source = new EventSource("/api/admin/events");
+    if (authStatus !== "authenticated") return undefined;
 
-    source.addEventListener("connected", () => setSseConnected(true));
+    if (isFirebaseConfigured) {
+      let initialLeadsLoaded = false;
+      const unsubNotifs = subscribeFirestoreNotifications(
+        ({ items, unreadCount: nextUnread }) => {
+          setNotifications(items);
+          setUnreadCount(nextUnread);
+          setSseConnected(true);
+        },
+        () => setSseConnected(false),
+      );
 
-    source.addEventListener("new-lead", (event) => {
-      try {
-        const payload = JSON.parse(event.data);
-        if (payload.notification) {
-          setNotifications((prev) => [payload.notification, ...prev.filter((n) => n.id !== payload.notification.id)]);
-        }
-        if (typeof payload.unreadCount === "number") {
-          setUnreadCount(payload.unreadCount);
-        }
-        setLastLeadEvent({ type: "new-lead", ...payload, receivedAt: Date.now() });
-
-        const current = settingsRef.current;
-        if (current.notifyOnNewLead !== false) {
-          showToast({
-            title: "New Website Lead",
-            message: `${payload.lead?.name || "Visitor"} requested ${payload.lead?.service || "a service"}`,
-          });
-
-          if (current.soundEnabled) playNotificationChime();
-          if (current.desktopEnabled && Notification.permission === "granted") {
-            showDesktopNotification(
-              "New Website Lead",
-              `${payload.lead?.name || "Visitor"} — ${payload.lead?.service || "Enquiry"}`,
-              payload.lead?.id,
-            );
+      const unsubLeads = subscribeFirestoreLeads(
+        ({ snapshot, counts }) => {
+          setSseConnected(true);
+          if (!initialLeadsLoaded) {
+            initialLeadsLoaded = true;
+            return;
           }
-        }
-      } catch {
-        // ignore malformed event
-      }
-    });
+          for (const change of snapshot.docChanges()) {
+            if (change.type === "added") {
+              const data = change.doc.data() || {};
+              const leadId = data.leadId || change.doc.id;
+              const customerName = data.customerName || "Visitor";
+              const requestedService = data.service || "a service";
+              setLastLeadEvent({
+                type: "new-lead",
+                lead: { id: leadId, name: customerName, service: requestedService },
+                leadCounts: counts,
+                receivedAt: Date.now(),
+              });
+              const current = settingsRef.current;
+              if (current.notifyOnNewLead !== false) {
+                showToast({
+                  title: "New Website Lead",
+                  message: `${customerName} requested ${requestedService}`,
+                });
+                if (current.soundEnabled) playNotificationChime();
+                if (current.desktopEnabled && Notification.permission === "granted") {
+                  showDesktopNotification("New Website Lead", `${customerName} — ${requestedService}`, leadId);
+                }
+              }
+            } else if (change.type === "modified" || change.type === "removed") {
+              setLastLeadEvent({ type: "lead-updated", leadCounts: counts, receivedAt: Date.now() });
+            }
+          }
+        },
+        () => setSseConnected(false),
+      );
 
-    source.addEventListener("lead-updated", (event) => {
-      try {
-        const payload = JSON.parse(event.data);
-        setLastLeadEvent({ type: "lead-updated", ...payload, receivedAt: Date.now() });
-      } catch {}
-    });
-
-    source.addEventListener("lead-deleted", (event) => {
-      try {
-        const payload = JSON.parse(event.data);
-        setNotifications((prev) => prev.filter((n) => n.leadId !== payload.id));
-        if (typeof payload.unreadCount === "number") setUnreadCount(payload.unreadCount);
-        setLastLeadEvent({ type: "lead-deleted", ...payload, receivedAt: Date.now() });
-      } catch {}
-    });
-
-    source.addEventListener("notifications-read", () => {
-      refreshNotifications();
-    });
-
-    source.addEventListener("test-notification", (event) => {
-      try {
-        const payload = JSON.parse(event.data);
-        showToast({ title: payload.title, message: payload.body });
+      let unsubFcm = () => {};
+      subscribeForegroundFcmMessages((payload) => {
+        const title = payload?.notification?.title || "New Website Lead";
+        const body = payload?.notification?.body || "A visitor submitted an enquiry.";
+        showToast({ title, message: body });
         if (settingsRef.current.soundEnabled) playNotificationChime();
-        if (settingsRef.current.desktopEnabled && Notification.permission === "granted") {
-          showDesktopNotification(payload.title, payload.body, "");
-        }
-      } catch {}
-    });
+      }).then((fn) => {
+        if (typeof fn === "function") unsubFcm = fn;
+      });
 
-    source.onerror = () => {
-      setSseConnected(false);
-    };
+      return () => {
+        unsubNotifs();
+        unsubLeads();
+        unsubFcm();
+        setSseConnected(false);
+      };
+    }
+
+    let source = null;
+    let cancelled = false;
+    getAdminIdToken().then((token) => {
+      if (cancelled || !token) return;
+      source = new EventSource(`/api/admin/events?token=${encodeURIComponent(token)}`);
+      source.addEventListener("connected", () => setSseConnected(true));
+      source.addEventListener("new-lead", (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          if (payload.notification) {
+            setNotifications((prev) => [payload.notification, ...prev.filter((n) => n.id !== payload.notification.id)]);
+          }
+          if (typeof payload.unreadCount === "number") {
+            setUnreadCount(payload.unreadCount);
+          }
+          setLastLeadEvent({ type: "new-lead", ...payload, receivedAt: Date.now() });
+
+          const current = settingsRef.current;
+          if (current.notifyOnNewLead !== false) {
+            showToast({
+              title: "New Website Lead",
+              message: `${payload.lead?.name || "Visitor"} requested ${payload.lead?.service || "a service"}`,
+            });
+            if (current.soundEnabled) playNotificationChime();
+            if (current.desktopEnabled && Notification.permission === "granted") {
+              showDesktopNotification(
+                "New Website Lead",
+                `${payload.lead?.name || "Visitor"} — ${payload.lead?.service || "Enquiry"}`,
+                payload.lead?.id,
+              );
+            }
+          }
+        } catch {
+          // ignore malformed event
+        }
+      });
+      source.addEventListener("lead-updated", (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          setLastLeadEvent({ type: "lead-updated", ...payload, receivedAt: Date.now() });
+        } catch {}
+      });
+      source.addEventListener("lead-deleted", (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          setNotifications((prev) => prev.filter((n) => n.leadId !== payload.id));
+          if (typeof payload.unreadCount === "number") setUnreadCount(payload.unreadCount);
+          setLastLeadEvent({ type: "lead-deleted", ...payload, receivedAt: Date.now() });
+        } catch {}
+      });
+      source.addEventListener("notifications-read", () => refreshNotifications());
+      source.addEventListener("test-notification", (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          showToast({ title: payload.title, message: payload.body });
+          if (settingsRef.current.soundEnabled) playNotificationChime();
+          if (settingsRef.current.desktopEnabled && Notification.permission === "granted") {
+            showDesktopNotification(payload.title, payload.body, "");
+          }
+        } catch {}
+      });
+      source.onerror = () => setSseConnected(false);
+    });
 
     return () => {
-      source.close();
+      cancelled = true;
+      source?.close();
       setSseConnected(false);
     };
-  }, [refreshNotifications, showDesktopNotification, showToast]);
+  }, [authStatus, refreshNotifications, showDesktopNotification, showToast]);
 
   const markAsRead = useCallback(async (id) => {
     try {
@@ -306,6 +380,23 @@ export function AdminNotificationsProvider({ children }) {
     }
 
     try {
+      if (isFirebaseConfigured && (await isFcmSupported())) {
+        try {
+          const fcmToken = await requestFcmToken();
+          await saveAdminFcmToken(fcmToken, user?.uid);
+          localStorage.setItem("socialspark_fcm_token", fcmToken);
+          setPushSubscribed(true);
+          await saveSettings({ pushEnabled: true });
+          showToast({
+            title: "FCM Push active",
+            message: "Background notifications enabled via Firebase Cloud Messaging.",
+          });
+          return true;
+        } catch {
+          // Fall back to standard VAPID Web Push if VITE_FIREBASE_VAPID_KEY is not configured
+        }
+      }
+
       const registration = await navigator.serviceWorker.register("/sw.js");
       await navigator.serviceWorker.ready;
 
@@ -335,10 +426,15 @@ export function AdminNotificationsProvider({ children }) {
       });
       return false;
     }
-  }, [saveSettings, showToast]);
+  }, [saveSettings, showToast, user?.uid]);
 
   const disablePushNotifications = useCallback(async () => {
     try {
+      const storedFcm = localStorage.getItem("socialspark_fcm_token");
+      if (storedFcm && isFirebaseConfigured) {
+        await removeAdminFcmToken(storedFcm).catch(() => {});
+        localStorage.removeItem("socialspark_fcm_token");
+      }
       if ("serviceWorker" in navigator) {
         const reg = await navigator.serviceWorker.getRegistration("/sw.js");
         const sub = await reg?.pushManager?.getSubscription();

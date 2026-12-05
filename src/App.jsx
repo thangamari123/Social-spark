@@ -4,6 +4,8 @@ import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import { ContentProvider } from "./context/ContentContext";
+import { AdminAuthProvider } from "./admin/components/AdminAuthContext";
+import ProtectedAdminRoute from "./admin/components/ProtectedAdminRoute";
 
 const ServiceDetail = lazy(() => import("./pages/ServiceDetail"));
 const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
@@ -16,6 +18,7 @@ const PricingPage = lazy(() => import("./pages/PricingPage"));
 const BlogPage = lazy(() => import("./pages/BlogPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 
+const AdminLogin = lazy(() => import("./admin/pages/AdminLogin"));
 const AdminLayout = lazy(() => import("./admin/components/AdminLayout"));
 const AdminDashboard = lazy(() => import("./admin/pages/AdminDashboard"));
 const AdminLeads = lazy(() => import("./admin/pages/AdminLeads"));
@@ -46,10 +49,16 @@ const router = createBrowserRouter([
     ],
   },
   {
-    // Temporary Development Mode: open access without login.
-    // Add authentication wrapper/route guard here before production deployment.
+    path: "/admin/login",
+    element: <AdminLogin />,
+  },
+  {
     path: "/admin",
-    element: <AdminLayout />,
+    element: (
+      <ProtectedAdminRoute>
+        <AdminLayout />
+      </ProtectedAdminRoute>
+    ),
     children: [
       { index: true, element: <AdminDashboard /> },
       { path: "leads", element: <AdminLeads /> },
@@ -65,7 +74,9 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <ContentProvider>
-      <RouterProvider router={router} />
+      <AdminAuthProvider>
+        <RouterProvider router={router} />
+      </AdminAuthProvider>
     </ContentProvider>
   );
 }

@@ -1,0 +1,15 @@
+name = "social-spark-media"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Bind existing Cloudflare R2 bucket without creating a new bucket
+[[r2_buckets]]
+binding = "ASSETS"
+bucket_name = "social-spark-assets"
+
+[vars]
+FIREBASE_PROJECT_ID = "social-spark-67d2f"
+# Production custom domain connected to the social-spark-assets R2 bucket
+PUBLIC_ASSETS_BASE_URL = "https://cdn.socialspark.digital"
+# Comma-separated list of allowed browser origins for admin uploads and deletions
+ALLOWED_ORIGINS = "https://socialspark.digital,https://www.socialspark.digital,http://localhost:5173,http://localhost:4173"
